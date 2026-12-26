@@ -223,11 +223,13 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
 .master-vol input{width:104px}
 @media(max-width:640px){
   .master-vol{display:none}
-  .transport-in{flex-wrap:nowrap;gap:8px}
+  body{padding-bottom:calc(168px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .transport-in{flex-wrap:wrap;gap:8px}
   .play-btn{width:48px;height:48px}
   #stopBtn{display:none}
-  .time{min-width:0;font-size:12.5px;white-space:nowrap}
-  .t-btn{padding:9px 10px;font-size:12.5px;white-space:nowrap}
+  .time{min-width:74px;font-size:13px;white-space:nowrap;flex:1}
+  .t-btn{padding:9px 11px;font-size:12.5px;white-space:nowrap;flex:none}
+  #exportBtn{flex:1 1 100%}
 }
 .toast{
   position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -242,10 +244,11 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
 
   <header class="hero">
     <h1>Drop in stems. Get a <span class="grad">near-perfect mashup</span>.</h1>
-    <p>Every song or stem you add is analysed on this device — tempo, key, loudness, beat grid, spectrum, silence. Then the engine <b>tries 8 different mixes</b> — different master tempo/key, balance, EQ carving, ducking and arrangement — renders and scores each one for beat lock, key clash, masking, headroom and vocal clarity, and <b>plays you the winner first</b>. Runners-up stay one tap away, and you keep full manual control of everything.</p>
+    <p>Every song or stem you add is analysed on this device — tempo, key, loudness, beat grid, spectrum, silence. Then the engine <b>tries 8 different mixes</b> — different master tempo/key, balance, EQ carving, ducking and arrangement — renders and scores each one for beat lock, key clash, masking, headroom and vocal clarity, <b>verifies the winner actually lands on the beat</b> (measured, auto-corrected, re-rendered until it's within 15&nbsp;ms), and plays it first — <b>the full song, start to finish</b>, not a 30-second preview. Runners-up stay one tap away, and you keep full manual control of everything.</p>
     <div class="pills">
-      <span class="pill"><b>On-device</b> analysis — files never leave your phone</span>
+      <span class="pill"><b>Full song length</b> — playback &amp; export</span>
       <span class="pill"><b>Tries 8 mixes</b>, serves the best</span>
+      <span class="pill"><b>Beat-lock verified</b> ≤15 ms or it says so</span>
       <span class="pill">Beat + key matching</span>
       <span class="pill">EQ carving &amp; sidechain ducking</span>
       <span class="pill">Export WAV</span>
@@ -312,7 +315,8 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
         <p><b>Stem separation:</b> true studio separation of a finished song (pulling a clean vocal out of a full mix) needs a large separation model that can’t run in this page. The in-browser option is <b>band-split</b> on any full song — low / mid / high frequency bands you can rebalance. It’s labelled as band-split, never as real stems. For cleanest mashups, feed it real stems or acapellas when you have them.</p>
         <p><b>Vocals are protected.</b> Tempo changes use a formant-preserving phase vocoder, so speeding or slowing the mix never chipmunks or drags the voice. Key-matching a vocal is capped at ±2 semitones with formant correction, and the master tempo/key move to meet the vocal first — candidates that would stretch a vocal past ±4% or shift it more than a semitone are scored down hard, so the winning mix is one where the vocal still sounds like itself. The report shows each vocal's exact stretch % and semitones.</p>
         <p><b>Other stems</b> use phase-vocoder stretch (tonal) or transient-aware WSOLA (drums), so tempo and key move independently. The engine prefers half/double-time, the nearest compatible key, and shifts inside ±8% tempo — and tells you exactly what it shifted.</p>
-        <p><b>“Best of 8” is scored, not magic:</b> each candidate is rendered and measured (beat lock, key clash, spectral masking, loudness balance, headroom, stereo width, vocal clarity). That reliably picks the cleanest combination, but your ears are the final judge — that's why the runners-up are one tap away.</p>
+        <p><b>“Best of 8” is scored, not magic:</b> each candidate is rendered and measured (beat lock, key clash, spectral masking, loudness balance, headroom, stereo width, vocal clarity, plus musicality — harmonic consonance, phrase-length matching, energy-arc fit, bass/root agreement, clutter). That reliably picks the cleanest combination, but your ears are the final judge — that's why the runners-up are one tap away.</p>
+        <p><b>Full length, verified on-beat:</b> the served mix, timeline and WAV export cover the longest stem end to end; a shorter loop stem repeats on whole bars to cover it and the report labels it. Before the winner plays, every stem is re-measured against the master grid, offsets (and tempo drift) are auto-corrected and re-rendered until the measured error is within 15&nbsp;ms — the report shows the numbers. If a stem's grid can't be read confidently, it says so plainly instead of calling it perfect; the <b>Click</b> metronome in the transport and the per-stem fine-nudge sliders let you hear and trim the grid yourself.</p>
       </section>
     </main>
 
@@ -357,12 +361,12 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
             <input type="range" id="duckSlider" min="0" max="100" step="1" value="55" aria-label="Sidechain ducking amount">
           </div>
           <div class="ctl">
-            <label>Arrangement length</label>
-            <select class="sel" id="barsSelect" aria-label="Arrangement length">
-              <option value="8">8 bars (quick)</option>
-              <option value="16" selected>16 bars</option>
-              <option value="32">32 bars (extended)</option>
-              <option value="full">Full track length</option>
+            <label>Length</label>
+            <select class="sel" id="barsSelect" aria-label="Mashup length">
+              <option value="full" selected>Full song (longest stem)</option>
+              <option value="32">32 bars</option>
+              <option value="16">16 bars</option>
+              <option value="8">8 bars (quick loop)</option>
             </select>
           </div>
         </div>
@@ -397,6 +401,7 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
     <button class="t-btn" id="stopBtn" type="button">Stop</button>
     <div class="time"><span id="timeNow">0:00</span> <span>/</span> <span id="timeTotal">0:00</span></div>
     <button class="t-btn" id="abBtn" type="button" aria-pressed="false">A/B: AI mix</button>
+    <button class="t-btn" id="clickBtn" type="button" aria-pressed="false" title="Metronome click on the master beat grid — hear exactly where bar 1 lands">Click: off</button>
     <div class="spacer"></div>
     <div class="master-vol">MASTER <input type="range" id="masterVol" min="0" max="100" value="85" aria-label="Master volume"></div>
     <button class="t-btn" id="exportBtn" type="button">Export WAV</button>
@@ -433,15 +438,27 @@ var SECTION_GAINS={
   melody:[0.35,0.8,1,0.85,0.4], full:[0.55,0.85,1,0.6,0.45], other:[0.3,0.65,1,0.6,0.3]
 };
 var SECTION_BARS={8:[1,2,3,1,1],16:[2,4,6,2,2],32:[4,8,12,4,4]};
+/* Full-song sections are gentle: the song's own structure leads, the
+   arrangement only breathes around it (breakdown dip, outro ease). */
+var FULL_SECTION_GAINS={
+  drums:[0.9,1,1,0.55,0.7], bass:[0.85,1,1,0.35,0.55], vocal:[1,1,1,1,0.9],
+  melody:[0.8,0.9,0.95,1,0.7], full:[0.9,1,1,0.8,0.7], other:[0.7,0.85,1,0.8,0.5]
+};
+/* Onset-envelope peaks lag the true transient by a role-dependent amount
+   (soft vocal attacks peak later than a kick). Analysis phase and the
+   verification measurement both account for this, so stems align by
+   perceived attack, not by envelope peak. */
+var ROLE_LAG_MS={vocal:16,melody:9,other:9,drums:6,bass:7,full:7};
 
 var state={
   tracks:[], nextId:1,
   masterTempo:124, masterKey:3, masterMode:"major", /* Eb major default */
   aiOn:false, bypass:false, hasMixed:false,
   playing:false, pos:0, startCtxTime:0, startPos:0,
-  loop:true, arrangement:true, bars:"16", duck:0.55, limiter:true,
+  loop:true, arrangement:true, bars:"full", duck:0.55, limiter:true,
   masterVol:0.85, busy:false, reportLines:[], score:null,
-  candidates:[], candIdx:-1, strategy:"compatible", masterTrimDb:0, density:1
+  candidates:[], candIdx:-1, strategy:"compatible", masterTrimDb:0, density:1,
+  click:false, gridOrigin:0, alignReport:null
 };
 var AC=null, masterGain=null, compNode=null, glueNode=null, trimNode=null, analyser=null;
 function setStep(name){
@@ -496,23 +513,36 @@ function setProgress(frac){
 }
 
 /* ---------------- analysis ---------------- */
+var fftPlans={};
+function fftPlan(n){
+  if(fftPlans[n])return fftPlans[n];
+  var rev=new Uint32Array(n),bits=0,t=n;
+  while(t>1){bits++;t>>=1;}
+  for(var i=0;i<n;i++){
+    var r=0;
+    for(var b=0;b<bits;b++)if(i&(1<<b))r|=1<<(bits-1-b);
+    rev[i]=r;
+  }
+  var cos=new Float32Array(n/2),sin=new Float32Array(n/2);
+  for(i=0;i<n/2;i++){var a=-2*Math.PI*i/n;cos[i]=Math.cos(a);sin[i]=Math.sin(a);}
+  fftPlans[n]={rev:rev,cos:cos,sin:sin};
+  return fftPlans[n];
+}
 function fft(re, im){
-  var n=re.length, j=0, i, bit, len, ang, wr, wi, tr, ti, u, v;
-  for(i=1;i<n;i++){
-    bit=n>>1;
-    for(; j&bit; bit>>=1) j^=bit;
-    j^=bit;
-    if(i<j){ tr=re[i];re[i]=re[j];re[j]=tr; ti=im[i];im[i]=im[j];im[j]=ti; }
+  var n=re.length,plan=fftPlan(n),rev=plan.rev,cos=plan.cos,sin=plan.sin;
+  var i,j,len,half,step,u,v,tr,ti,cwr,cwi;
+  for(i=0;i<n;i++){
+    j=rev[i];
+    if(j>i){ tr=re[i];re[i]=re[j];re[j]=tr; ti=im[i];im[i]=im[j];im[j]=ti; }
   }
   for(len=2;len<=n;len<<=1){
-    ang=-2*Math.PI/len; wr=Math.cos(ang); wi=Math.sin(ang);
+    half=len>>1;step=n/len;
     for(i=0;i<n;i+=len){
-      var cwr=1, cwi=0;
-      for(j=0;j<len/2;j++){
-        u=i+j; v=i+j+len/2;
-        tr=re[v]*cwr-im[v]*cwi; ti=re[v]*cwi+im[v]*cwr;
-        re[v]=re[u]-tr; im[v]=im[u]-ti; re[u]+=tr; im[u]+=ti;
-        var nwr=cwr*wr-cwi*wi; cwi=cwr*wi+cwi*wr; cwr=nwr;
+      for(j=0;j<half;j++){
+        cwr=cos[j*step];cwi=sin[j*step];
+        u=i+j;v=u+half;
+        tr=re[v]*cwr-im[v]*cwi;ti=re[v]*cwi+im[v]*cwr;
+        re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;
       }
     }
   }
@@ -526,7 +556,7 @@ function corr(a,b){
   for(i=0;i<12;i++){ num+=(a[i]-ma)*(b[i]-mb); da+=(a[i]-ma)*(a[i]-ma); db+=(b[i]-mb)*(b[i]-mb); }
   return num/Math.sqrt(Math.max(da*db,1e-12));
 }
-function analyseBuffer(buffer){
+function analyseBuffer(buffer,roleHint){
   var sr=buffer.sampleRate, len=buffer.length, ch=buffer.numberOfChannels;
   var mono=new Float32Array(len);
   var c,i;
@@ -560,7 +590,7 @@ function analyseBuffer(buffer){
   var HOP=512, onset=[], lowOnset=[], frameRms=[];
   var maxOnsetFrames=Math.min(Math.floor(len/HOP), Math.floor(sr*120/HOP));
   var prevE=0, prevHf=0, prevLow=0, lpState=0;
-  var lpAlpha=1-Math.exp(-2*Math.PI*150/sr);
+  var lpAlpha=1-Math.exp(-2*Math.PI*115/sr);
   for(var f=0;f<maxOnsetFrames;f++){
     var off=f*HOP, es=0, hs=0, ls=0;
     for(i=0;i<HOP;i++){
@@ -684,60 +714,247 @@ function analyseBuffer(buffer){
     });
     if(checked)bpmConf=clamp(bpmConf*(0.55+0.6*(agree/checked)),0.08,0.98);
   })();
+  /* Octave fold: detection above ~152 BPM is usually double-time
+     reading of a 76-95 BPM stem (hip-hop/trap). Folding every stem the
+     same way keeps grids consistent; a genuine fast song still aligns
+     on its half-time grid. */
+  if(bpm>152)bpm/=2;
+  else if(bpm<58)bpm*=2;
   /* downbeat phase: strongest 4-beat accent alignment */
   var beatFrames=60*fps/bpm, downbeat=0, bestPhaseScore=-1;
   var barFrames=beatFrames*4;
   var lowMean=0;
   for(i=0;i<lowOnset.length;i++)lowMean+=lowOnset[i]; lowMean/=Math.max(lowOnset.length,1);
   var lowEnv=lowOnset.map(function(x){return Math.max(0,x-lowMean*0.5);});
+  /* Which envelope marks this stem's beats depends on the stem: kick/bass
+     energy for rhythm stems, broadband attack for vocal/melody. Using the
+     kick envelope on a vocal (the old behaviour) placed its grid on
+     whatever low-frequency leakage happened to be there. */
+  var tonalRole=(roleHint==="vocal"||roleHint==="melody"||roleHint==="other");
+  var wLow=tonalRole?0.4:6, wEnv=tonalRole?3:0.3;
   function onsetAt(frame){
     var a=Math.round(frame), best=0;
     for(var o=-1;o<=1;o++){
       var idx2=a+o;
       if(idx2>=0&&idx2<env.length){
-        var v=lowEnv[idx2]*6+env[idx2]*0.3; /* kick/bass marks bar 1; snare on 2&4 must not */
+        var v=lowEnv[idx2]*wLow+env[idx2]*wEnv;
         if(v>best)best=v;
       }
     }
     return best;
   }
-  /* stage 1: beat phase within one beat */
-  var beatPhase=0, bestBeatScore=-1;
-  for(var bp=0;bp<beatFrames;bp+=0.5){
-    var bs=0,bn=0;
-    for(var bt2=bp;bt2<env.length;bt2+=beatFrames){ bs+=onsetAt(bt2); bn++; }
-    bs/=Math.max(bn,1);
-    if(bs>bestBeatScore){bestBeatScore=bs;beatPhase=bp;}
+  /* Joint phase + downbeat search. Searching beat phase first with all
+     beats weighted equally locks syncopated stems (bass/melody eighth
+     notes) half a beat off; the bar accent pattern must decide phase
+     and downbeat together. Rhythm stems: kick/bass energy on bar 1,
+     and a penalty for broadband snare energy landing on bar 1 (snares
+     live on beats 2 and 4). */
+  var envMax=0,lowMax=0;
+  for(i=0;i<env.length;i++){if(env[i]>envMax)envMax=env[i];if(lowEnv[i]>lowMax)lowMax=lowEnv[i];}
+  function onsetNorm(frame,which){
+    var a=Math.round(frame),best=0;
+    for(var o=-1;o<=1;o++){
+      var idx2=a+o;
+      if(idx2>=0&&idx2<env.length){
+        var v=which==="low"?lowEnv[idx2]/Math.max(lowMax,1e-9):env[idx2]/Math.max(envMax,1e-9);
+        if(o>0)v*=1-0.45*(o/span); /* decay: phase must sit ON the onset, not before it */
+        if(v>best)best=v;
+      }
+    }
+    return best;
   }
-  /* stage 2: which beat is the downbeat */
-  var barScores=[];
-  for(var barOff=0;barOff<4;barOff++){
-    var ph=beatPhase+barOff*beatFrames;
+  var firstOnsetSec=0;
+  (function(){
+    var frMax=0;
+    for(var fi=0;fi<frameRms.length;fi++)if(frameRms[fi]>frMax)frMax=frameRms[fi];
+    for(fi=0;fi<frameRms.length;fi++)
+      if(frameRms[fi]>0.18*frMax){firstOnsetSec=fi/fps;break;}
+  })();
+  /* onset energy in a window after the grid point: kick low-frequency
+     flux peaks tens of ms after the transient, snare flux is immediate —
+     sampling exactly on the grid would crown the snare beat as bar 1 */
+  function onsetWin(frame,which,fwdFrac){
+    var a=Math.round(frame),best=0,span=Math.max(1,Math.round(beatFrames*fwdFrac));
+    for(var o=-1;o<=span;o++){
+      var idx2=a+o;
+      if(idx2>=0&&idx2<env.length){
+        var v=which==="low"?lowEnv[idx2]/Math.max(lowMax,1e-9):env[idx2]/Math.max(envMax,1e-9);
+        if(o>0)v*=1-0.45*(o/span); /* decay: phase must sit ON the onset, not before it */
+        if(v>best)best=v;
+      }
+    }
+    return best;
+  }
+  function rmsAvg(f0,f1){
+    var a=Math.max(0,Math.floor(f0)),b=Math.min(frameRms.length,Math.ceil(f1));
+    if(b<=a)return 0;
+    var s=0;for(var ii=a;ii<b;ii++)s+=frameRms[ii];
+    return s/(b-a);
+  }
+  function barScoreAt(dFrame){
     var sc=0,bars=0;
-    for(var t=ph;t<env.length;t+=barFrames){
-      sc+=onsetAt(t)*4; bars++;
-      for(var bb=1;bb<4;bb++)sc+=onsetAt(t+bb*beatFrames)*(bb===2?0.5:0.2);
+    for(var t=dFrame;t<env.length;t+=barFrames){
+      bars++;
+      if(tonalRole){
+        sc+=onsetWin(t,"env",0.16)*3+onsetWin(t+beatFrames,"env",0.16)*0.4
+           +onsetWin(t+2*beatFrames,"env",0.16)*0.8+onsetWin(t+3*beatFrames,"env",0.16)*0.4;
+        /* phrase shape: a breath/gap before bar 1 and a sustained
+           phrase after it — how vocal bar 1 actually sounds */
+        var before=rmsAvg(t-0.45*beatFrames,t-0.04*beatFrames);
+        var after=rmsAvg(t,t+0.9*beatFrames);
+        if(after>1e-6)sc+=clamp(1-before/after,0,1)*1.1;
+      }else{
+        sc+=onsetWin(t,"low",0.22)*3.4+onsetWin(t+beatFrames,"low",0.22)*0.15
+           +onsetWin(t+2*beatFrames,"low",0.22)*0.6+onsetWin(t+3*beatFrames,"low",0.22)*0.15
+           -(roleHint==="bass"?0:onsetWin(t,"env",0.08)*1.8+onsetWin(t+2*beatFrames,"env",0.08)*0.5);
+      }
     }
     sc/=Math.max(bars,1);
-    /* phrase-start prior: exported stems usually begin at bar 1 (or a
-       pickup just before it), so earlier phases win unless accent
-       evidence is clearly stronger */
-    sc*=1-barOff*0.09-(ph/barFrames)*0.10;
-    barScores.push(sc);
-    if(sc>bestPhaseScore){bestPhaseScore=sc;downbeat=ph/fps;}
+    /* phrase-start prior: exported stems begin at bar 1 (or a pickup
+       just before it), so a grid origin near the file start wins ties,
+       and bar 1 sitting just after the first entrance (a pickup of up
+       to ~1.5 beats) is favoured. Deliberately NOT circular: a
+       candidate a whole bar late is the same grid with a worse origin. */
+    sc*=1-0.45*(dFrame/barFrames);
+    var dSec=dFrame/fps, barSec=barFrames/fps, beatSec=60/bpm;
+    var firstMod=((firstOnsetSec%barSec)+barSec)%barSec;
+    var afterFirst=dSec-firstMod;
+    if(Math.abs(afterFirst)<0.22*beatSec)sc*=1.32;
+    else if(tonalRole&&afterFirst>0&&afterFirst<=1.6*beatSec)sc*=1.18-0.05*(afterFirst/beatSec);
+    else if(!tonalRole&&afterFirst>0.22*beatSec)sc*=1-0.07*Math.min(afterFirst/beatSec,4);
+    return sc;
+  }
+  var beatPhase=0,barScores=[0,0,0,0],regScores=[],regPhase=0,jointD=0;
+  for(var dF=0;dF<barFrames;dF+=0.5){
+    var scD=barScoreAt(dF);
+    var offIdx=Math.floor(dF/beatFrames)%4;
+    if(scD>barScores[offIdx])barScores[offIdx]=scD;
+    if(scD>bestPhaseScore){bestPhaseScore=scD;downbeat=dF/fps;beatPhase=dF%beatFrames;jointD=downbeat;}
   }
   var barSorted=barScores.slice().sort(function(a,b){return b-a;});
   var barConf=barSorted.length>1&&barSorted[0]>0?clamp(0.35+0.65*(1-barSorted[1]/barSorted[0]),0.1,0.98):0.5;
   if(downbeat>=buffer.duration) downbeat=0;
+  /* --- precise tempo + phase by regression on onset peaks ---
+     Autocorrelation BPM is only good to ~±0.5 BPM; stretched by that
+     ratio, a full song drifts tens of ms off the grid within a minute.
+     Fit time = phase + period*beatIndex to the actual onset peaks near
+     the grid: period precision improves with every beat in the file. */
+  (function(){
+    /* broadband envelope peaks track the transient; low-frequency flux
+       lags by a beat-type-dependent amount and would skew the phase */
+    var series=env;
+    var period=60/bpm, phase=beatPhase/fps, combPhase=phase;
+    var sMax=0;
+    for(var si=0;si<series.length;si++)if(series[si]>sMax)sMax=series[si];
+    if(sMax<=0)return;
+    var peaks=[];
+    for(si=1;si<series.length-1;si++){
+      if(series[si]>0.14*sMax&&series[si]>=series[si-1]&&series[si]>=series[si+1]){
+        var den=series[si-1]-2*series[si]+series[si+1];
+        var frac=den!==0?clamp(0.5*(series[si-1]-series[si+1])/den,-1,1):0;
+        peaks.push({t:(si+frac)/fps,w:series[si]});
+      }
+    }
+    /* Comb-filter period refinement: autocorrelation lag quantisation
+       can leave period ~3% out (worse after octave folding), too far
+       for peak assignment to recover. Score candidate periods by how
+       coherently onset peaks line up on the grid (fundamental + 2nd
+       harmonic, so half-beat notes help instead of cancelling). */
+    (function(){
+      var bestP=period,bestScore=-1,bestPhase=phase,bestS1=0;
+      for(var f=0.94;f<=1.0601;f+=0.0005){
+        var P=period*f,s1r=0,s1i=0,s2r=0,s2i=0,sw2=0;
+        for(var pi2=0;pi2<peaks.length;pi2++){
+          var w2=peaks[pi2].w,a1=2*Math.PI*peaks[pi2].t/P;
+          s1r+=w2*Math.cos(a1);s1i+=w2*Math.sin(a1);
+          s2r+=w2*Math.cos(2*a1);s2i+=w2*Math.sin(2*a1);
+          sw2+=w2;
+        }
+        if(sw2<=0)continue;
+        var score=(Math.sqrt(s1r*s1r+s1i*s1i)+0.5*Math.sqrt(s2r*s2r+s2i*s2i))/sw2;
+        /* slight preference for the autocorrelation period */
+        score*=1-Math.abs(f-1)*0.35;
+        if(score>bestScore){
+          bestScore=score;bestP=P;bestS1=Math.sqrt(s1r*s1r+s1i*s1i)/sw2;
+          var ph=Math.atan2(s1i,s1r)/(2*Math.PI)*P;
+          /* representative near the joint-search phase */
+          while(ph<phase-P/2)ph+=P;
+          while(ph>=phase+P/2)ph-=P;
+          bestPhase=ph;
+        }
+      }
+      period=bestP;
+      combPhase=bestPhase;
+    })();
+    /* Two phase hypotheses: the joint bar-accent search phase and the
+       comb-filter phase. Syncopated stems can fool either one alone
+       (half-beat lock); fit both and let bar-accent score decide. */
+    function fitGrid(phaseInit){
+      var per=period,pha=phaseInit,inlierW=0,totalW=0;
+      peaks.forEach(function(p){totalW+=p.w;});
+      var windows=[12,25,50,100,1e9];
+      for(var wi=0;wi<windows.length;wi++){
+        for(var iter=0;iter<3;iter++){
+          var sw=0,sx=0,sy=0,sxx=0,sxy=0,used=0;
+          for(var pi=0;pi<peaks.length;pi++){
+            if(peaks[pi].t>windows[wi])continue;
+            var idx=Math.round((peaks[pi].t-pha)/per);
+            if(idx<0)continue;
+            var err=peaks[pi].t-(pha+idx*per);
+            if(Math.abs(err)>(wi===0&&iter===0?0.24:0.16)*per)continue;
+            var w=peaks[pi].w;
+            sw+=w;sx+=w*idx;sy+=w*peaks[pi].t;sxx+=w*idx*idx;sxy+=w*idx*peaks[pi].t;used++;
+          }
+          if(used<8||sw<=0)break;
+          var det=sw*sxx-sx*sx;
+          if(Math.abs(det)<1e-9)break;
+          var newPeriod=(sw*sxy-sx*sy)/det;
+          var newPhase=(sy-newPeriod*sx)/sw;
+          if(Math.abs(newPeriod-per)/per>0.03)break;
+          var moved=Math.abs(newPeriod-per)+Math.abs(newPhase-pha);
+          per=newPeriod;pha=newPhase;inlierW=sw;
+          if(moved<1e-5)break;
+        }
+      }
+      var beatPhaseSec=((pha%per)+per)%per;
+      if(beatPhaseSec>per/2)beatPhaseSec-=per;
+      beatFrames=per*fps;barFrames=beatFrames*4;
+      var bestOff=0,bestSc=-Infinity,scores=[];
+      for(var off=0;off<4;off++){
+        var sc2=barScoreAt((beatPhaseSec+off*per)*fps);
+        scores.push(Math.round(sc2*1000)/1000);
+        if(sc2>bestSc){bestSc=sc2;bestOff=off;}
+      }
+      return {period:per,phase:pha,beatPhaseSec:beatPhaseSec,
+        downbeat:beatPhaseSec+bestOff*per,scores:scores,
+        score:bestSc+0.35*(totalW>0?inlierW/totalW:0)};
+    }
+    var jointPhase=phase;
+    var fitA=fitGrid(jointPhase);
+    var fitB=null;
+    var phaseDiff=Math.abs(((combPhase-jointPhase)%period+period)%period);
+    phaseDiff=Math.min(phaseDiff,period-phaseDiff);
+    if(phaseDiff>0.08*period)fitB=fitGrid(combPhase);
+    var fit=(fitB&&fitB.score>fitA.score)?fitB:fitA;
+    period=fit.period;phase=fit.phase;
+    bpm=60/period;
+    regScores=fit.scores;regPhase=fit.beatPhaseSec;
+    downbeat=fit.downbeat;
+    if(downbeat>=buffer.duration)downbeat=fit.beatPhaseSec;
+  })();
+  /* grid phase was fitted to envelope peaks, which lag the true attack;
+     shift bar 1 back to the attack so stems align by ear, not by peak */
+  downbeat=Math.max(0,downbeat-(ROLE_LAG_MS[roleHint]||8)/1000);
   /* stems/loops exported from a DAW start exactly on bar 1: if the file
      opens with a strong attack, trust the file start over phase guessing */
   var maxRms=0;
   for(i=0;i<frameRms.length;i++)if(frameRms[i]>maxRms)maxRms=frameRms[i];
   /* …unless the detected bar 1 sits a clear pickup after the start —
-     snapping that to 0 would put every bar a beat out. */
+     snapping that to 0 would put every bar a beat out. Only snap when
+     bar 1 is already within a fifth of a beat of the file start. */
   var rawDownbeat=downbeat;
   if(frameRms.length>2&&maxRms>0&&(frameRms[0]+frameRms[1])/2>0.32*maxRms
-     &&(downbeat<0.6*(60/bpm)||barConf<0.5))downbeat=0;
+     &&(downbeat<0.2*(60/bpm)||barConf<0.35))downbeat=0;
   /* activity + vocal heuristic */
   var actThresh=0; var frSorted=frameRms.slice().sort(function(a,b){return a-b;});
   actThresh=frSorted.length?frSorted[Math.floor(frSorted.length*0.75)]*0.35:0;
@@ -806,7 +1023,7 @@ function analyseBuffer(buffer){
   var bandTot=bandPow.reduce(function(a,b){return a+b;},0)+1e-12;
   var bands=bandPow.map(function(x){return Math.round(x/bandTot*1000)/1000;});
   return {
-    bpm:Math.round(bpm*10)/10, bpmConf:bpmConf,
+    bpm:Math.round(bpm*100)/100, bpmConf:bpmConf,
     key:best.key, mode:best.mode, keyConf:keyConf,
     lufs:Math.round(lufs*10)/10, rmsDb:Math.round(linToDb(rms)*10)/10, peakDb:Math.round(linToDb(peak)*10)/10,
     downbeat:Math.round(downbeat*1000)/1000, peaks:peaks, energy:energy,
@@ -817,6 +1034,7 @@ function analyseBuffer(buffer){
     shortTermDb:Math.round(shortTermDb*10)/10, bands:bands,
     width:Math.round(width*100)/100, corrLR:Math.round(corrLR*100)/100,
     barConf:Math.round(barConf*100)/100, pickupBeats:pickupBeats,
+    barScores:barScores.map(function(x){return Math.round(x*1000)/1000;}),
     entranceBar:entranceBar, entBeatInBar:Math.round(entBeatInBar*100)/100, rawDownbeat:Math.round(rawDownbeat*1000)/1000
   };
 }
@@ -831,14 +1049,17 @@ function guessRole(name){
   return "full";
 }
 function newTrack(name,buffer,role,band){
-  var a=analyseBuffer(buffer);
+  var r=role||guessRole(name);
+  var a=analyseBuffer(buffer,r);
   return {
-    id:state.nextId++, name:name, buffer:buffer, role:role||guessRole(name),
+    id:state.nextId++, name:name, buffer:buffer, role:r,
     band:band||null, analysis:a, processed:null, processedKey:"",
     gainDb:0, pan:0, mute:false, solo:false, nudgeMs:0,
     hp:20, lp:19000, peakFreq:2500, peakGain:0,
     tempoRatio:1, semis:0, duckDepth:0, aiNote:"",
-    sectionGains:null, deharshGain:0, barShiftBars:0
+    sectionGains:null, deharshGain:0, barShiftBars:0,
+    alignMaster:0, gridOffset:0, pickupMaster:0, loopDurMaster:0,
+    entranceBarMaster:0, autoOffsetMs:0, alignErrMs:null, loopsToCover:false
   };
 }
 
@@ -1035,7 +1256,7 @@ function wrapPhase(x){ return x-2*Math.PI*Math.round(x/(2*Math.PI)); }
 
 function pvStretchChannel(data,S,formantP,N,onProg){
   return new Promise(function(resolve){
-    var Ha=N>>2, Hs=Ha, bins=N/2+1, R=1/S;
+    var Ha=N>>1, Hs=Ha, bins=N/2+1, R=1/S;
     var outLen=Math.max(1,Math.round(data.length*S));
     var out=new Float32Array(outLen+N), env=new Float32Array(outLen+N);
     var win=new Float32Array(N), i,k;
@@ -1059,8 +1280,9 @@ function pvStretchChannel(data,S,formantP,N,onProg){
     for(k=0;k<bins;k++)expected[k]=2*Math.PI*Ha*k/N;
     var totalFrames=Math.ceil(outLen/Hs)+2, m=0;
     var mag=new Float32Array(bins), synthPh=new Float32Array(bins);
+    var logMag=new Float32Array(bins), prefix=new Float32Array(bins+1), warped=new Float32Array(bins);
     function step(){
-      var end=Math.min(totalFrames,m+40);
+      var end=Math.min(totalFrames,m+80);
       for(;m<end;m++){
         var tPos=m*R, i0=Math.floor(tPos), frac=tPos-i0;
         var f0=getFrame(i0), f1=getFrame(i0+1);
@@ -1082,7 +1304,6 @@ function pvStretchChannel(data,S,formantP,N,onProg){
         /* formant correction: pre-warp the spectral envelope so that
            after the pitch resample it lands back where the voice had it */
         if(formantP&&Math.abs(formantP-1)>0.01){
-          var logMag=new Float32Array(bins), prefix=new Float32Array(bins+1);
           for(k=0;k<bins;k++){ logMag[k]=Math.log(mag[k]+1e-9); prefix[k+1]=prefix[k]+logMag[k]; }
           prefix[bins]=prefix[bins-1]+logMag[bins-1];
           function envAt(kk){
@@ -1090,7 +1311,6 @@ function pvStretchChannel(data,S,formantP,N,onProg){
             var a=Math.max(0,kk-w), b=Math.min(bins-1,kk+w);
             return Math.exp((prefix[b+1]-prefix[a])/(b-a+1));
           }
-          var warped=new Float32Array(bins);
           for(k=0;k<bins;k++){
             var srcK=Math.min(bins-1,Math.round(k*formantP));
             var ratio=clamp(envAt(srcK)/Math.max(envAt(k),1e-9),0.3,3.2);
@@ -1133,9 +1353,9 @@ function pvStretchChannel(data,S,formantP,N,onProg){
     step();
   });
 }
-function wsolaChannel(data,S,onProg){
+function wsolaChannel(data,S,onProg,grain){
   return new Promise(function(resolve){
-    var G=2048,H=512,overlap=G-H;
+    var G=grain||2048,H=G>>2,overlap=G-H;
     var outLen=Math.max(1,Math.round(data.length*S));
     var out=new Float32Array(outLen+G), env=new Float32Array(outLen+G);
     var win=new Float32Array(G), i,k;
@@ -1143,7 +1363,7 @@ function wsolaChannel(data,S,onProg){
     var grains=Math.ceil(outLen/H), g=0;
     function corrAt(inPos,outPos){
       var num=0,da=0,db=0;
-      for(var j=0;j<overlap;j+=2){
+      for(var j=0;j<overlap;j+=4){
         var written=env[outPos+j]>0.001?out[outPos+j]/env[outPos+j]:0;
         var cand=(inPos+j>=0&&inPos+j<data.length)?data[inPos+j]:0;
         num+=written*cand; da+=written*written; db+=cand*cand;
@@ -1151,16 +1371,16 @@ function wsolaChannel(data,S,onProg){
       return num/Math.sqrt(Math.max(da*db,1e-12));
     }
     function step(){
-      var end=Math.min(grains,g+64);
+      var end=Math.min(grains,g+128);
       for(;g<end;g++){
         var outPos=g*H, inPos=Math.round(outPos/S);
         if(g>0&&inPos>512&&inPos+G<data.length){
           var bestOff=0,best=-Infinity,off;
-          for(off=-384;off<=384;off+=32){
+          for(off=-320;off<=320;off+=64){
             var c=corrAt(inPos+off,outPos);
             if(c>best){best=c;bestOff=off;}
           }
-          for(off=bestOff-28;off<=bestOff+28;off+=4){
+          for(off=bestOff-56;off<=bestOff+56;off+=8){
             var c2=corrAt(inPos+off,outPos);
             if(c2>best){best=c2;bestOff=off;}
           }
@@ -1240,6 +1460,8 @@ function processBuffer(buffer,tempoRatio,semis,onProgress,role){
         var mid=Math.abs(semis)>=0.05?resampleCubic(data,P):data;
         if(Math.abs(D-1)<0.003)done(mid);
         else wsolaChannel(mid,D,prog).then(done);
+      }else if(Math.abs(semis)<0.05&&Math.abs(D-1)<=0.045&&role!=="bass"){
+        wsolaChannel(data,D,prog,role==="vocal"?4096:2048).then(done);
       }else{
         /* PV stretch by D*P (pitch untouched), then resample by P:
            net duration D, net pitch P, formants corrected for vocals */
@@ -1290,14 +1512,17 @@ function primaryOf(role){
 function pickMasterTempo(tracks){
   var vocal=null;
   tracks.forEach(function(t){ if(t.role==="vocal"&&!vocal)vocal=t; });
-  if(vocal)return Math.round(clamp(vocal.analysis.bpm,70,175));
+  /* precise (unrounded) tempo: rounding the master to whole BPM would
+     force up to 0.4% stretch on the vocal for no reason */
+  if(vocal)return clamp(vocal.analysis.bpm,70,175);
   var items=tracks.map(function(t){
     return {bpm:t.analysis.bpm,w:t.role==="drums"?3:(t.role==="full"?2:1)};
   }).sort(function(a,b){return a.bpm-b.bpm;});
   var total=items.reduce(function(s,x){return s+x.w;},0), acc=0;
-  for(var i=0;i<items.length;i++){ acc+=items[i].w; if(acc>=total/2)return Math.round(items[i].bpm); }
+  for(var i=0;i<items.length;i++){ acc+=items[i].w; if(acc>=total/2)return items[i].bpm; }
   return 124;
 }
+function fmtBpm(b){ return (Math.round(b*10)/10).toString().replace(/\.0$/,""); }
 function pickMasterKey(tracks){
   var vocal=null;
   tracks.forEach(function(t){ if(t.role==="vocal"&&!vocal)vocal=t; });
@@ -1323,11 +1548,11 @@ var PROFILES={
 };
 function candidateDefs(){
   var vocal=primaryOf("vocal"), drums=primaryOf("drums"), bass=primaryOf("bass");
-  var vTempo=vocal?Math.round(vocal.analysis.bpm):pickMasterTempo(state.tracks);
-  var dTempo=drums?Math.round(drums.analysis.bpm):vTempo;
+  var vTempo=vocal?vocal.analysis.bpm:pickMasterTempo(state.tracks);
+  var dTempo=drums?drums.analysis.bpm:vTempo;
   var medTempo=(function(){
     var items=state.tracks.map(function(t){return t.analysis.bpm;}).sort(function(a,b){return a-b;});
-    return Math.round(items[Math.floor(items.length/2)]||vTempo);
+    return items[Math.floor(items.length/2)]||vTempo;
   })();
   var exactKey=(function(){
     var best=null;
@@ -1364,7 +1589,7 @@ function candidateDefs(){
     {name:"Sparse breakdown-led",trait:"Stripped intro · vocal space · soft ducking",
      tempo:vTempo,key:vKey.key,mode:vKey.mode,strategy:"compatible",profile:"vocalForward",duck:0.3,carve:1.2,density:0.55}
   ];
-  defs.forEach(function(d){ d.tempo=Math.round(clamp(d.tempo,70,175)); });
+  defs.forEach(function(d){ d.tempo=Math.round(clamp(d.tempo,70,175)*10)/10; });
   return defs;
 }
 function stemParamsFor(t,def,ctx){
@@ -1457,17 +1682,48 @@ function stemParamsFor(t,def,ctx){
     if(conflict&&(i===2||i===3))v*=0.22;
     return clamp(v,0,1);
   });
-  /* bar alignment: whole-bar shift, entrance lands on section bar 1 */
-  var loopBars=loopBarsFor(t,tempoRatio,def.tempo);
-  var targetBar=(t.role==="drums"||t.role==="bass")?0:dropStartBar();
-  var entranceInLoop=((a.entranceBar%loopBars)+loopBars)%loopBars;
-  var barShift=((entranceInLoop-targetBar)%loopBars+loopBars)%loopBars;
+  /* Bar alignment, octave-aware. If this stem was read at double/half
+     tempo relative to the master, its detected bar is half/double a
+     master bar, and its detected bar 1 may sit on beat 3 of the true
+     bar. Choose the representative downbeat (congruent modulo the
+     detected bar) that puts the entrance on a whole master bar. */
+  var effBarSrc=4*60/effBpm, detBarSrc=4*60/a.bpm;
+  var pickupSrc=a.pickupBeats*60/a.bpm;
+  var pickupBeatsMaster=a.pickupBeats*Math.pow(2,bestK);
+  var alignSource=a.downbeat, entranceBarMaster=a.entranceBar, bestAlignScore=-Infinity;
+  for(var mm=-2;mm<=3;mm++){
+    var dCand=a.downbeat+mm*detBarSrc;
+    if(dCand<-0.001||dCand>=effBarSrc+0.001)continue;
+    var entBars=(a.entrance+pickupSrc-dCand)/effBarSrc;
+    var fracErr=Math.abs(entBars-Math.round(entBars));
+    var aScore=-fracErr*10-(entBars<-0.01?5:0)-Math.max(0,dCand)*0.05;
+    if(aScore>bestAlignScore){
+      bestAlignScore=aScore;alignSource=Math.max(0,dCand);
+      entranceBarMaster=Math.max(0,Math.round(entBars));
+    }
+  }
+  var phraseStartSource=alignSource+entranceBarMaster*effBarSrc-pickupSrc;
+  if(phraseStartSource<0||phraseStartSource>t.buffer.duration-1)
+    phraseStartSource=Math.max(0,alignSource-pickupSrc);
+  var loopBars, barShift=0;
+  if(state.bars==="full"){
+    /* whole bars available if this stem must loop to cover the song */
+    loopBars=Math.max(1,Math.floor((t.buffer.duration-alignSource)/effBarSrc));
+  }else{
+    loopBars=loopBarsFor(t,tempoRatio,def.tempo,phraseStartSource);
+    var targetBar=(t.role==="drums"||t.role==="bass")?0:dropStartBar();
+    var entranceInLoop=((entranceBarMaster%loopBars)+loopBars)%loopBars;
+    barShift=((entranceInLoop-targetBar)%loopBars+loopBars)%loopBars;
+  }
   return {
     tempoRatio:tempoRatio,semis:semis,gainDb:gainDb,pan:pan,hp:hp,lp:lp,
     peakFreq:peakFreq,peakGain:Math.round(peakGain*10)/10,
     deharshGain:Math.round(deharsh*10)/10,duckDepth:duckDepth,
     sectionGains:sectionGains,barShiftBars:barShift,loopBars:loopBars,
-    conflict:conflict,notes:notes,stretchPct:stretchPct
+    conflict:conflict,notes:notes,stretchPct:stretchPct,
+    alignSource:alignSource,entranceBarMaster:entranceBarMaster,
+    pickupBeatsMaster:pickupBeatsMaster,pickupSrc:pickupSrc,
+    phraseStartSource:phraseStartSource,effBpm:effBpm
   };
 }
 function mixContext(){
@@ -1504,7 +1760,7 @@ function analyticScore(cand){
     if(t.role==="vocal"){
       hasVocal=true;
       var sp=Math.abs(p.stretchPct);
-      vocalPen+=sp*2.6+(sp>4?(sp-4)*8:0)+Math.abs(p.semis)*13+(Math.abs(p.semis)>1?18:0);
+      vocalPen+=sp*4.2+(sp>2?(sp-2)*9:0)+(sp>4?(sp-4)*10:0)+Math.abs(p.semis)*13+(Math.abs(p.semis)>1?18:0);
     }
   });
   /* spectral masking between audible stems */
@@ -1526,12 +1782,56 @@ function analyticScore(cand){
     pairs++;
   }
   var masking=pairs?clamp(100-(maskPen/pairs)*62,0,100):92;
+  /* --- musicality: does it feel produced, not just aligned? --- */
+  var musPen=0;
+  var vocalT=primaryOf("vocal"), bassT=primaryOf("bass"), drumsT=primaryOf("drums");
+  function shiftedPc(t){ return (equivMajorPc(t.analysis.key,t.analysis.mode)+cand.params[t.id].semis+24)%12; }
+  /* interval consonance of a stem's tonic against the vocal's:
+     unison/fifth/fourth/thirds/sixths sit; semitone/tritone clash */
+  var CONSONANCE=[0,26,12,6,4,3,18,2,5,4,9,22];
+  if(vocalT){
+    state.tracks.forEach(function(t){
+      if(t===vocalT||t.role==="drums"||cand.params[t.id].conflict)return;
+      var iv=((shiftedPc(t)-shiftedPc(vocalT))%12+12)%12;
+      var w2=t.role==="bass"?1.4:(t.role==="melody"||t.role==="full"?1.1:0.6);
+      musPen+=w2*CONSONANCE[iv]*0.55;
+    });
+    /* phrase-length matching: vocal entrance on a 4-bar phrase boundary
+       relative to the beat, so phrases end where chord changes land */
+    var vp=cand.params[vocalT.id];
+    var entMod=((vp.entranceBarMaster%4)+4)%4;
+    if(state.bars==="full")musPen+=entMod===0?0:(entMod===2?4:9);
+    if(state.bars!=="full"&&vp.loopBars<4)musPen+=6;
+    /* energy arc: vocal intensity should rise with beat intensity */
+    var beatT=drumsT||primaryOf("full");
+    if(beatT&&beatT!==vocalT){
+      var ev=vocalT.analysis.energy, eb=beatT.analysis.energy, nE=Math.min(ev.length,eb.length);
+      var mv=0,mb=0;
+      for(var ei=0;ei<nE;ei++){mv+=ev[ei];mb+=eb[ei];}
+      mv/=nE;mb/=nE;
+      var cov=0,vv=0,vb=0;
+      for(ei=0;ei<nE;ei++){cov+=(ev[ei]-mv)*(eb[ei]-mb);vv+=(ev[ei]-mv)*(ev[ei]-mv);vb+=(eb[ei]-mb)*(eb[ei]-mb);}
+      var arcCorr=cov/Math.sqrt(Math.max(vv*vb,1e-9));
+      musPen+=clamp((0.25-arcCorr)*14,0,12);
+    }
+  }
+  if(bassT&&vocalT){
+    var biv=((shiftedPc(bassT)-shiftedPc(vocalT))%12+12)%12;
+    if(biv!==0&&biv!==7&&biv!==5)musPen+=5; /* bass root should agree with vocal key */
+  }
+  /* clutter: more than two busy tonal stems at once muddies the pocket */
+  var busyTonal=0;
+  state.tracks.forEach(function(t){
+    if(t.role!=="drums"&&!cand.params[t.id].conflict&&t.analysis.activity>62)busyTonal++;
+  });
+  if(busyTonal>2)musPen+=(busyTonal-2)*6;
   var sub={
     beat:clamp(100-beatPen/Math.max(beatW,1),0,100),
     harmony:harmW?clamp(100-harmPen/harmW,0,100):92,
     masking:masking,
     vocal:hasVocal?clamp(100-vocalPen,0,100):null,
-    bar:clamp(100-barPen,0,100)
+    bar:clamp(100-barPen,0,100),
+    musicality:clamp(100-musPen,0,100)
   };
   return sub;
 }
@@ -1564,20 +1864,35 @@ function auditionCandidate(cand){
   var lim=ctx.createDynamicsCompressor();
   lim.threshold.value=-3.5;lim.knee.value=2;lim.ratio.value=18;lim.attack.value=0.0015;lim.release.value=0.16;
   mg.connect(glue);glue.connect(lim);lim.connect(ctx.destination);
+  var gridOrigin=0;
+  state.tracks.forEach(function(t){
+    var pm=cand.params[t.id].pickupSrc/Math.max(cand.params[t.id].tempoRatio,0.01);
+    if(pm>gridOrigin)gridOrigin=pm;
+  });
   state.tracks.forEach(function(t){
     var p=cand.params[t.id];
-    var srcDur=4*barDur*p.tempoRatio+t.analysis.pickupBeats*60/t.analysis.bpm+0.2;
-    var excerpt=sliceBuffer(t.buffer,phraseStartOf(t),srcDur);
+    var srcDur=4*barDur*p.tempoRatio+p.pickupSrc+0.2;
+    var excerpt=sliceBuffer(t.buffer,p.phraseStartSource,srcDur);
     var clone=cloneTrack(t,p,excerpt);
+    clone.autoOffsetMs=0;clone.nudgeMs=0;
     buildChain(ctx,clone,mg,0,0,dur,{
       useAI:true,arrangement:false,tempo:cand.def.tempo,duck:cand.def.duck,
-      rate:p.tempoRatio*Math.pow(2,p.semis/12),loopBars:4,
+      rate:p.tempoRatio*Math.pow(2,p.semis/12),
+      align:p.pickupSrc,gridOffset:gridOrigin,
+      pickup:p.pickupSrc/Math.max(p.tempoRatio,0.01),loopDur:4*barDur,
       sectionGain:p.sectionGains[2],gain:dbToLin(p.gainDb)
     });
   });
+  function finish(b){
+    var m=measureRender(b);
+    var g=measureGridError(b,gridOrigin,cand.def.tempo,"full");
+    m.alignErrMs=g.conf>0.25?Math.round(g.errMs):null;
+    m.alignConf=Math.round(g.conf*100)/100;
+    return m;
+  }
   var rendering=ctx.startRendering();
-  if(rendering&&rendering.then)return rendering.then(function(b){return measureRender(b);});
-  return new Promise(function(res){ ctx.oncomplete=function(e){res(measureRender(e.renderedBuffer));}; });
+  if(rendering&&rendering.then)return rendering.then(finish);
+  return new Promise(function(res){ ctx.oncomplete=function(e){res(finish(e.renderedBuffer));}; });
 }
 function measureRender(buf){
   var L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;
@@ -1621,29 +1936,119 @@ function scoreCandidate(cand){
   var sub=analyticScore(cand);
   var renderScore=cand.render?cand.render.score:78;
   sub.render=renderScore;
-  var total,weights;
+  var total;
   if(sub.vocal!==null){
-    total=sub.beat*0.15+sub.harmony*0.12+sub.masking*0.12+sub.vocal*0.25+sub.bar*0.08+renderScore*0.28;
+    total=sub.beat*0.14+sub.harmony*0.10+sub.masking*0.10+sub.vocal*0.22+sub.bar*0.08+sub.musicality*0.12+renderScore*0.24;
   }else{
-    total=sub.beat*0.2+sub.harmony*0.16+sub.masking*0.16+sub.bar*0.1+renderScore*0.38;
+    total=sub.beat*0.18+sub.harmony*0.14+sub.masking*0.14+sub.bar*0.10+sub.musicality*0.12+renderScore*0.32;
+  }
+  /* measured alignment of the audition render is a hard factor, not a
+     tiebreaker: a mix that measurably misses the grid cannot win */
+  if(cand.render&&cand.render.alignErrMs!==null&&cand.render.alignErrMs!==undefined){
+    var ae=Math.abs(cand.render.alignErrMs);
+    if(ae>15)total-=Math.min(30,(ae-15)*0.9);
   }
   cand.sub=sub;
   cand.score=Math.round(clamp(total,35,99));
   return cand.score;
 }
+/* ---------------- beat-lock measurement & verification ----------------
+   Measure where a buffer's onsets actually sit against a beat grid:
+   search the phase offset that maximises onset energy on the grid.
+   errMs is signed (positive = onsets late) after accounting for the
+   role's envelope-peak lag, so 0 means attacks land on the beat. */
+function onsetSeries(buffer,role){
+  var sr=buffer.sampleRate,len=buffer.length,ch=buffer.numberOfChannels;
+  var HOP=256,frames=Math.floor(len/HOP);
+  var env=new Float32Array(frames),lowEnv=new Float32Array(frames);
+  var d0=buffer.getChannelData(0),d1=ch>1?buffer.getChannelData(1):d0;
+  var prevE=0,prevHf=0,prevLow=0,lp=0;
+  var lpAlpha=1-Math.exp(-2*Math.PI*115/sr);
+  for(var f=0;f<frames;f++){
+    var off=f*HOP,es=0,hs=0,ls=0;
+    for(var i=0;i<HOP;i++){
+      var idx=off+i;
+      var s=(d0[idx]+d1[idx])*0.5;
+      var sp=idx>0?(d0[idx-1]+d1[idx-1])*0.5:0;
+      es+=s*s;var df=s-sp;hs+=df*df;
+      lp+=lpAlpha*(s-lp);ls+=lp*lp;
+    }
+    var e=Math.sqrt(es/HOP),hf=Math.sqrt(hs/HOP),low=Math.sqrt(ls/HOP);
+    env[f]=f===0?0:Math.max(0,e-prevE)+0.7*Math.max(0,hf-prevHf);
+    lowEnv[f]=f===0?0:Math.max(0,low-prevLow);
+    prevE=e;prevHf=hf;prevLow=low;
+  }
+  var tonal=(role==="vocal"||role==="melody"||role==="other");
+  var series=new Float32Array(frames);
+  var eMax=0,lMax=0;
+  for(f=0;f<frames;f++){if(env[f]>eMax)eMax=env[f];if(lowEnv[f]>lMax)lMax=lowEnv[f];}
+  for(f=0;f<frames;f++)
+    series[f]=tonal?env[f]/Math.max(eMax,1e-9)
+      :env[f]/Math.max(eMax,1e-9)+0.6*lowEnv[f]/Math.max(lMax,1e-9);
+  return {series:series,fps:sr/HOP};
+}
+function gridPhaseSearch(series,fps,align,beat,beatFrom,beatTo,centerMs,rangeMs){
+  function at(t){
+    var x=t*fps;
+    if(x<0||x>=series.length-1)return 0;
+    var i0=Math.floor(x),fr=x-i0;
+    return series[i0]*(1-fr)+series[i0+1]*fr;
+  }
+  var bestDelta=centerMs/1000,bestScore=-1,scores=[];
+  for(var dMs=centerMs-rangeMs;dMs<=centerMs+rangeMs;dMs+=1){
+    var delta=dMs/1000,score=0,n=0;
+    for(var bIdx=beatFrom;bIdx<beatTo;bIdx++){
+      score+=at(align+delta+bIdx*beat);n++;
+    }
+    score/=Math.max(n,1);
+    scores.push(score);
+    if(score>bestScore){bestScore=score;bestDelta=delta;}
+  }
+  /* parabolic refine around the best 1ms step */
+  var bi=Math.round((bestDelta*1000-(centerMs-rangeMs)));
+  if(scores[bi-1]!==undefined&&scores[bi+1]!==undefined){
+    var den=scores[bi-1]-2*scores[bi]+scores[bi+1];
+    if(den!==0)bestDelta+=clamp(0.5*(scores[bi-1]-scores[bi+1])/den,-1,1)/1000;
+  }
+  scores.sort(function(a,b){return a-b;});
+  var median=scores[Math.floor(scores.length/2)]||0;
+  var conf=bestScore>0?clamp((bestScore-median)/(bestScore*0.8),0,1):0;
+  return {deltaMs:bestDelta*1000,conf:conf,score:bestScore};
+}
+function measureGridError(buffer,align,tempo,role){
+  var beat=60/tempo;
+  var totalBeats=Math.floor((buffer.duration-align)/beat);
+  if(totalBeats<8||buffer.duration<4)return {errMs:0,driftMs:0,conf:0,beats:totalBeats};
+  var os=onsetSeries(buffer,role);
+  var lag=ROLE_LAG_MS[role]||8;
+  var whole=gridPhaseSearch(os.series,os.fps,align,beat,0,totalBeats,lag,70);
+  var errMs=whole.deltaMs-lag;
+  /* drift: phase at the start vs the end — catches tempo-ratio error
+     that a single offset correction cannot fix over a full song */
+  var third=Math.max(8,Math.floor(totalBeats/3));
+  var head=gridPhaseSearch(os.series,os.fps,align,beat,0,third,whole.deltaMs,45);
+  var tail=gridPhaseSearch(os.series,os.fps,align,beat,totalBeats-third,totalBeats,whole.deltaMs,45);
+  var spanBeats=(totalBeats-third)-0;
+  var driftMs=(tail.deltaMs-head.deltaMs);
+  return {
+    errMs:errMs,driftMs:driftMs,conf:whole.conf,beats:totalBeats,
+    headErrMs:head.deltaMs-lag,tailErrMs:tail.deltaMs-lag,
+    spanSec:spanBeats*beat,headConf:head.conf,tailConf:tail.conf
+  };
+}
 function processPhrase(t,p,cand,onProg){
-  var key=state.bars+"|"+p.tempoRatio.toFixed(4)+"|"+p.semis;
+  var key=state.bars+"|"+p.tempoRatio.toFixed(5)+"|"+p.semis+"|"+p.alignSource.toFixed(3);
   if(cand.cache[t.id]&&cand.cache[t.id].key===key)return Promise.resolve(cand.cache[t.id]);
-  var a=t.analysis,pickupDur=a.pickupBeats*60/a.bpm;
   var slice,align,loopBars=p.loopBars;
   if(state.bars==="full"){
-    slice=t.buffer;align=a.downbeat/Math.max(p.tempoRatio,0.01);
-    loopBars=Math.max(1,Math.round((t.buffer.duration-a.downbeat)/p.tempoRatio/(4*60/cand.def.tempo)));
+    /* the WHOLE stem, start to finish — never a sliced preview phrase */
+    slice=t.buffer;
+    align=p.alignSource/Math.max(p.tempoRatio,0.01);
   }else{
     var barMaster=4*60/cand.def.tempo;
-    var srcDur=pickupDur+loopBars*barMaster*p.tempoRatio+0.25;
-    slice=sliceBuffer(t.buffer,phraseStartOf(t),srcDur);
-    align=pickupDur/Math.max(p.tempoRatio,0.01);
+    var srcDur=p.pickupSrc+loopBars*barMaster*p.tempoRatio+0.25;
+    slice=sliceBuffer(t.buffer,p.phraseStartSource,srcDur);
+    align=p.pickupSrc/Math.max(p.tempoRatio,0.01);
   }
   return processBuffer(slice,p.tempoRatio,p.semis,onProg,t.role).then(function(buf){
     var entry={buf:buf,align:align,loopBars:loopBars,key:key};
@@ -1664,30 +2069,183 @@ function applyCandidate(idx,playPos){
     state.masterTrimDb=Math.round(Math.min(peakTrim,rmsTrim)*10)/10;
   }
   if(trimNode)trimNode.gain.value=dbToLin(state.masterTrimDb);
+  var barDur=4*60/cand.def.tempo;
+  /* master bar 1 sits after the longest pickup, so pickups play in full */
+  var gridOrigin=0;
+  state.tracks.forEach(function(t){
+    var p=cand.params[t.id];
+    var pm=p.pickupSrc/Math.max(p.tempoRatio,0.01);
+    if(pm>gridOrigin)gridOrigin=pm;
+  });
+  state.gridOrigin=state.bars==="full"?gridOrigin:0;
   state.tracks.forEach(function(t){
     var p=cand.params[t.id];
     t.tempoRatio=p.tempoRatio;t.semis=p.semis;t.gainDb=p.gainDb;t.pan=p.pan;
     t.hp=p.hp;t.lp=p.lp;t.peakFreq=p.peakFreq;t.peakGain=p.peakGain;
     t.deharshGain=p.deharshGain;t.duckDepth=p.duckDepth;
     t.sectionGains=p.sectionGains.slice();t.barShiftBars=p.barShiftBars;
+    t.entranceBarMaster=p.entranceBarMaster;
+    t.pickupMaster=p.pickupSrc/Math.max(p.tempoRatio,0.01);
+    t.gridOffset=state.bars==="full"?gridOrigin:-p.barShiftBars*barDur;
+    t.autoOffsetMs=0;t.alignErrMs=null;t.loopsToCover=false;
     t.nudgeMs=0;t.aiNote=p.notes.join(" · ");
   });
   var i=0;
   function next(){
     if(i>=state.tracks.length)return Promise.resolve();
     var t=state.tracks[i],p=cand.params[t.id];
-    return processPhrase(t,p,cand,function(f){setProgress((i+f)/state.tracks.length);})
+    return processPhrase(t,p,cand,function(f){setProgress(0.85*(i+f)/state.tracks.length);})
       .then(function(entry){
         t.processed=entry.buf;t.processedAlign=entry.align;t.processedLoopBars=entry.loopBars;
+        t.alignMaster=entry.align;
         i++;return yieldUI().then(next);
       });
   }
   return next().then(function(){
     state.aiOn=true;state.bypass=false;state.hasMixed=true;
+    /* loop only stems that are genuinely loop-length; a long vocal that
+       ends before the beat does gets a natural outro, not a repeat */
+    var dur=arrangementDuration();
+    state.tracks.forEach(function(t){
+      var stemEnd=t.gridOffset+(t.processed.duration-t.alignMaster);
+      var stemBars=(t.processed.duration-t.alignMaster)/barDur;
+      t.loopsToCover=state.bars!=="full"||(stemEnd<dur-barDur*2&&(stemBars<=16||stemEnd<dur*0.5));
+      t.loopDurMaster=t.loopsToCover
+        ?(state.bars==="full"?Math.max(1,Math.floor(stemBars))*barDur:t.processedLoopBars*barDur)
+        :0;
+    });
+    setStatus("<b>Verifying beat lock</b> — measuring every stem against the grid and auto-correcting…");
+    setProgress(0.9);
+    return verifyAndCorrect(cand);
+  }).then(function(gate){
+    /* free full-length buffers cached for other candidates */
+    state.candidates.forEach(function(c){ if(c!==cand)c.cache={}; });
     state.reportLines=buildReport(cand,idx);
     setProgress(null);
     renderTracks();updateConsole();renderCandidates();
     if(playPos!==null&&playPos!==undefined)startPlayback(playPos);
+    return gate;
+  });
+}
+/* Render one stem (or the mix) offline exactly as playback maps it, and
+   measure where its onsets land. This is the end-to-end check: analysis,
+   stretch latency, offsets and scheduling all included. */
+function renderExcerpt(tracks,tempo,fromPos,durSec,single){
+  var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline)return Promise.resolve(null);
+  var ctx=new Offline(2,Math.ceil(durSec*44100),44100);
+  var mg=ctx.createGain();mg.gain.value=0.9;mg.connect(ctx.destination);
+  tracks.forEach(function(t){
+    buildChain(ctx,t,mg,0,fromPos,durSec,single
+      ?{useAI:true,arrangement:false,tempo:tempo,duck:0,sectionGain:1,gain:1}
+      :{useAI:true,arrangement:false,tempo:tempo,duck:state.duck,sectionGain:1});
+  });
+  var rendering=ctx.startRendering();
+  if(rendering&&rendering.then)return rendering;
+  return new Promise(function(res){ ctx.oncomplete=function(e){res(e.renderedBuffer);}; });
+}
+function verifyAndCorrect(cand){
+  var tempo=cand.def.tempo,barDur=4*60/tempo;
+  var lowConf=[],maxErr=0;
+  /* pass 1: measure processed stems; fix tempo drift by re-stretching,
+     fix phase by offset. Drift first — offset can't fix a moving grid. */
+  var chain=Promise.resolve();
+  state.tracks.forEach(function(t){
+    chain=chain.then(function(){
+      var m=measureGridError(t.processed,t.alignMaster,tempo,t.role);
+      t._measure=m;
+      if(m.conf>0.3&&Math.abs(m.driftMs)>12&&m.spanSec>20&&state.bars==="full"){
+        var p=cand.params[t.id];
+        var factor=1+(m.driftMs/1000)/m.spanSec;
+        p.tempoRatio*=factor;t.tempoRatio=p.tempoRatio;
+        delete cand.cache[t.id];
+        return processPhrase(t,p,cand,null).then(function(entry){
+          t.processed=entry.buf;t.processedAlign=entry.align;t.alignMaster=entry.align;
+          t.pickupMaster=p.pickupSrc/Math.max(p.tempoRatio,0.01);
+          t._measure=measureGridError(t.processed,t.alignMaster,tempo,t.role);
+          t._driftFixed=Math.round(m.driftMs);
+        });
+      }
+    });
+  });
+  return chain.then(function(){
+    state.tracks.forEach(function(t){
+      var m=t._measure;
+      if(m&&m.conf>0.25){
+        t.autoOffsetMs=clamp(-m.errMs,-150,150);
+      }
+    });
+    /* pass 2: re-render each stem through the real playback mapping and
+       re-measure; iterate correction until within the 15ms gate */
+    var chain2=Promise.resolve();
+    state.tracks.forEach(function(t){
+      chain2=chain2.then(function(){
+        var fromPos=t.gridOffset+Math.max(0,t.entranceBarMaster-1)*barDur;
+        if(state.bars!=="full")fromPos=Math.max(0,dropStartBar()-1)*barDur;
+        var durSec=Math.min(8*barDur,Math.max(4*barDur,arrangementDuration()-fromPos));
+        function attempt(n){
+          return renderExcerpt([t],tempo,fromPos,durSec,true).then(function(buf){
+            if(!buf){t.alignErrMs=null;return;}
+            var m=measureGridError(buf,0,tempo,t.role);
+            t.alignErrMs=Math.round(m.errMs*10)/10;
+            t._alignConf=m.conf;
+            if(m.conf>0.25&&Math.abs(m.errMs)>6&&n<2){
+              t.autoOffsetMs=clamp(t.autoOffsetMs-m.errMs,-180,180);
+              return attempt(n+1);
+            }
+          });
+        }
+        return attempt(0);
+      });
+    });
+    return chain2;
+  }).then(function(){
+    /* pass 3: the actual mix, rendered and measured as one grid */
+    var fromPos=state.bars==="full"?state.gridOrigin:dropStartBar()*barDur;
+    var durSec=Math.min(8*barDur,Math.max(4*barDur,arrangementDuration()-fromPos));
+    function mixAttempt(n){
+      return renderExcerpt(state.tracks,tempo,fromPos,durSec,false).then(function(buf){
+        if(!buf)return {mixErrMs:null,mixConf:0};
+        var m=measureGridError(buf,state.bars==="full"?0:0,tempo,"full");
+        if(m.conf>0.25&&Math.abs(m.errMs)>15&&n<1){
+          state.tracks.forEach(function(t){
+            t.autoOffsetMs=clamp(t.autoOffsetMs-m.errMs,-180,180);
+            if(t.alignErrMs!==null)t.alignErrMs=Math.round((t.alignErrMs-m.errMs)*10)/10;
+          });
+          return mixAttempt(n+1);
+        }
+        return {mixErrMs:Math.round(m.errMs*10)/10,mixConf:m.conf};
+      });
+    }
+    return mixAttempt(0);
+  }).then(function(mix){
+    maxErr=0;lowConf=[];
+    state.tracks.forEach(function(t){
+      if(t.alignErrMs===null||t._alignConf<=0.25)lowConf.push(t.name);
+      else maxErr=Math.max(maxErr,Math.abs(t.alignErrMs));
+      /* full-stem drift check: an excerpt can look locked while the
+         song drifts seconds off grid by the end */
+      if(t._measure&&(t._measure.conf<=0.25||Math.abs(t._measure.driftMs)>20)){
+        if(lowConf.indexOf(t.name)<0)lowConf.push(t.name);
+        if(Math.abs(t._measure.driftMs)>20)maxErr=Math.max(maxErr,Math.abs(t._measure.driftMs));
+      }
+      if(t.analysis.bpmConf<0.4||t.analysis.barConf<0.35){
+        if(lowConf.indexOf(t.name)<0)lowConf.push(t.name);
+      }
+    });
+    var measured=state.tracks.some(function(t){return t.alignErrMs!==null&&t._alignConf>0.25;});
+    var measuredPass=measured&&maxErr<=15&&(mix.mixErrMs===null||Math.abs(mix.mixErrMs)<=15||mix.mixConf<=0.25);
+    /* "verified" requires every stem measurable; a low-confidence stem
+       is reported plainly instead of being waved through as perfect */
+    var pass=measuredPass&&lowConf.length===0;
+    state.alignReport={
+      pass:pass,measuredPass:measuredPass,maxErrMs:Math.round(maxErr*10)/10,
+      mixErrMs:mix.mixErrMs,lowConf:lowConf,gateMs:15
+    };
+    return state.alignReport;
+  }).catch(function(){
+    state.alignReport={pass:false,maxErrMs:null,mixErrMs:null,lowConf:[],gateMs:15,error:true};
+    return state.alignReport;
   });
 }
 function buildReport(cand,idx){
@@ -1695,26 +2253,58 @@ function buildReport(cand,idx){
   report.push(idx===0
     ?"Tried <b>8 mixes</b> and scored every one — winner: <b>#1 "+esc(def.name)+"</b> ("+cand.score+"/100). "+esc(def.trait)+"."
     :"Tried <b>8 mixes</b> and scored every one — now auditioning runner-up <b>#"+(idx+1)+" "+esc(def.name)+"</b> ("+cand.score+"/100); the winner was #1 "+esc(state.candidates[0].def.name)+" ("+state.candidates[0].score+"/100).");
-  report.push("Master: <b>"+def.tempo+" BPM · "+keyName(def.key,def.mode)+"</b>"+
+  report.push("Master: <b>"+fmtBpm(def.tempo)+" BPM · "+keyName(def.key,def.mode)+"</b>"+
     (primaryOf("vocal")?" — moved to meet the vocal, so the voice is stretched least":"")+".");
+  var dur=arrangementDuration();
+  report.push(state.bars==="full"
+    ?"Length: <b>full song, "+fmtTime(dur)+"</b> — the longest stem end to end, in playback and in the WAV export. Shorter loop stems repeat on whole bars (labelled below); long stems play through once."
+    :"Length: <b>"+state.bars+" bars ("+fmtTime(dur)+")</b> loop arrangement — switch Length to Full song for the whole track.");
+  var ar=state.alignReport;
+  if(ar){
+    if(ar.pass)report.push("Beat lock <b>verified by measurement</b>: every stem re-rendered and measured against the grid — worst stem error <b>"+ar.maxErrMs+" ms</b>"+
+      (ar.mixErrMs!==null?", mix grid <b>"+ar.mixErrMs+" ms</b>":"")+
+      " (gate ≤15 ms). Offsets were auto-corrected until it passed.");
+    else if(ar.measuredPass)report.push("Beat lock <b>measured within "+ar.maxErrMs+" ms</b> on every stem that could be read confidently"+
+      (ar.mixErrMs!==null?" (mix grid "+ar.mixErrMs+" ms)":"")+
+      " — but see the low-confidence note below before calling it perfect.");
+    else report.push("<b>Beat lock could not be verified within 15 ms</b>"+
+      (ar.maxErrMs!==null?" — worst measured stem error "+ar.maxErrMs+" ms":"")+
+      (ar.mixErrMs!==null?", mix grid "+ar.mixErrMs+" ms":"")+
+      ". This mix is <b>not</b> being called perfect: turn on the <b>Click</b> metronome, hear where it sits, and trim with the per-stem fine-nudge sliders.");
+    if(ar.lowConf&&ar.lowConf.length)
+      report.push("<b>Low grid confidence</b> on "+ar.lowConf.map(esc).join(", ")+
+        " — its tempo/bar reading is uncertain, so its alignment couldn't be proven. Check it against the Click and nudge if needed.");
+  }
   var sub=cand.sub;
   if(sub)report.push("Scores — beat lock <b>"+Math.round(sub.beat)+"</b> · harmony <b>"+Math.round(sub.harmony)+
     "</b> · masking <b>"+Math.round(sub.masking)+"</b>"+
     (sub.vocal!==null?" · vocal naturalness <b>"+Math.round(sub.vocal)+"</b>":"")+
-    " · bar alignment <b>"+Math.round(sub.bar)+"</b> · rendered sound <b>"+Math.round(sub.render)+"</b>.");
+    " · bar alignment <b>"+Math.round(sub.bar)+"</b> · musicality <b>"+Math.round(sub.musicality||0)+
+    "</b> · rendered sound <b>"+Math.round(sub.render)+"</b>.");
   state.tracks.forEach(function(t){
     var p=cand.params[t.id],a=t.analysis;
     var landing="";
-    if(t.role==="vocal"||t.role==="melody"||t.role==="full"){
+    if(state.bars==="full"){
+      landing=" Entrance lands <b>bar "+(t.entranceBarMaster+1)+", beat 1</b>"+
+        (p.pickupBeatsMaster>0?" (pickup of "+p.pickupBeatsMaster+" beat"+(p.pickupBeatsMaster===1?"":"s")+" kept before it)":"")+".";
+      if(t.loopsToCover)landing+=" <b>Loops every "+Math.round(t.loopDurMaster/(4*60/def.tempo))+" bars</b> to cover the full song.";
+    }else if(t.role==="vocal"||t.role==="melody"||t.role==="full"){
       landing=" Lands <b>bar "+(dropStartBar()+1)+", beat 1</b> at the drop"+
-        (a.pickupBeats>0?" (pickup of "+a.pickupBeats+" beat"+(a.pickupBeats===1?"":"s")+" kept before it)":"")+".";
+        (p.pickupBeatsMaster>0?" (pickup of "+p.pickupBeatsMaster+" beat"+(p.pickupBeatsMaster===1?"":"s")+" kept before it)":"")+".";
     }else if(t.role==="drums"||t.role==="bass"){
       landing=" Bar 1 locked from the intro.";
     }
+    var alignNote=t.alignErrMs!==null&&t.alignErrMs!==undefined
+      ?" Measured alignment <b>"+t.alignErrMs+" ms</b>"+
+        (Math.abs(t.autoOffsetMs)>=1?" (auto-corrected "+(t.autoOffsetMs>0?"+":"")+Math.round(t.autoOffsetMs)+" ms)":"")+
+        (t._driftFixed?" · tempo drift of "+t._driftFixed+" ms over the song corrected by re-stretching":"")+"."
+      :"";
     report.push("<b>"+esc(t.name)+"</b> ("+ROLE_META[t.role].label+"): "+esc(p.notes.join(", "))+
-      "; gain "+(p.gainDb>=0?"+":"")+p.gainDb+" dB."+landing);
+      "; gain "+(p.gainDb>=0?"+":"")+p.gainDb+" dB."+landing+alignNote);
   });
-  report.push("Arranged <b>intro → build → drop → breakdown → outro</b> ("+sectionBars().join("/")+" bars), phrases loop on whole bars, entrances snapped to bar 1 of their section.");
+  report.push(state.bars==="full"
+    ?"Arranged across the full song (<b>intro → build → drop → breakdown → outro</b>, "+sectionBars().join("/")+" bars scaled to real length), entrances on bar 1, pickups kept attached before their bar."
+    :"Arranged <b>intro → build → drop → breakdown → outro</b> ("+sectionBars().join("/")+" bars), phrases loop on whole bars, entrances snapped to bar 1 of their section.");
   report.push("Master: glue compression + ceiling limiter, loudness-normalised ("+
     (state.masterTrimDb>=0?"+":"")+state.masterTrimDb+" dB trim, ~-1 dB headroom). No clipping, click-free section fades.");
   return report;
@@ -1742,7 +2332,7 @@ function autoMix(fromDemo){
       if(i>=state.candidates.length)return Promise.resolve();
       var cand=state.candidates[i];
       setStatus("<b>Trying 8 mixes…</b> rendering mix "+(i+1)+" of 8 — "+esc(cand.def.name)+
-        " ("+cand.def.tempo+" BPM · "+keyName(cand.def.key,cand.def.mode)+")");
+        " ("+fmtBpm(cand.def.tempo)+" BPM · "+keyName(cand.def.key,cand.def.mode)+")");
       setProgress(0.08+0.72*(i/state.candidates.length));
       return auditionCandidate(cand).then(function(render){
         cand.render=render;
@@ -1758,18 +2348,45 @@ function autoMix(fromDemo){
   }).then(function(){
     setStep("score");
     state.candidates.sort(function(a,b){return b.score-a.score;});
-    var win=state.candidates[0];
-    setStatus("<b>Best mix found: "+esc(win.def.name)+" — "+win.score+"/100.</b> Preparing it at full quality…");
-    setProgress(0.85);
-    return applyCandidate(0,0);
-  }).then(function(){
+    /* Hard gate: the winner must pass measured beat-lock verification.
+       Auto-correction runs inside applyCandidate; if a candidate still
+       fails, fall through to the next instead of serving it as best. */
+    function tryApply(idx){
+      var cand=state.candidates[idx];
+      setStatus("<b>Best mix found: "+esc(cand.def.name)+" — "+cand.score+"/100.</b> Preparing the "+
+        (state.bars==="full"?"full song":"arrangement")+" and verifying beat lock…");
+      setProgress(0.85);
+      return applyCandidate(idx,null).then(function(gate){
+        if(gate&&!gate.measuredPass&&gate.lowConf.length===0&&idx<2&&idx+1<state.candidates.length){
+          setStatus("<b>"+esc(cand.def.name)+" failed beat-lock verification</b> (worst error "+
+            gate.maxErrMs+" ms, gate 15 ms) — trying the next mix instead of serving it.");
+          return tryApply(idx+1);
+        }
+        return gate;
+      });
+    }
+    return tryApply(0);
+  }).then(function(gate){
     setStep("play");
     state.busy=false;$("aiBtn").disabled=false;
-    var win=state.candidates[0];
-    setStatus("<b>Playing the winner — "+esc(win.def.name)+", "+win.score+"/100.</b> "+
-      win.def.tempo+" BPM · "+keyName(win.def.key,win.def.mode)+
-      ". Tap a runner-up below to compare, A/B for raw, or export the WAV.");
-    toast("Best of 8 mixes playing — "+win.score+"/100");
+    var win=state.candidates[state.candIdx];
+    startPlayback(0);
+    var dur=arrangementDuration();
+    if(gate&&gate.pass){
+      setStatus("<b>Playing the winner — "+esc(win.def.name)+", "+win.score+"/100, full length "+fmtTime(dur)+".</b> "+
+        fmtBpm(win.def.tempo)+" BPM · "+keyName(win.def.key,win.def.mode)+
+        " · beat lock verified ≤"+gate.maxErrMs+" ms. Tap a runner-up to compare, Click for the metronome grid, A/B for raw, or export the WAV.");
+      toast("Best of 8 playing — beat lock verified, "+fmtTime(dur));
+    }else if(gate&&gate.measuredPass){
+      setStatus("<b>Playing the winner — "+esc(win.def.name)+", "+win.score+"/100, full length "+fmtTime(dur)+".</b> "+
+        "Measurable stems locked ≤"+gate.maxErrMs+" ms, but "+gate.lowConf.map(esc).join(", ")+
+        " couldn't be read confidently enough to prove — check it against <b>Click</b> and nudge if needed.");
+      toast("Best of 8 playing — one stem needs a Click check");
+    }else{
+      setStatus("<b>Playing "+esc(win.def.name)+" ("+win.score+"/100, "+fmtTime(dur)+") — but beat lock could not be verified within 15 ms.</b> "+
+        "Not calling this one perfect: turn on <b>Click</b> to hear the grid and trim with the fine-nudge sliders. Details in the mix report.");
+      toast("Mix playing — beat lock NOT verified, see report");
+    }
     setTimeout(function(){setStep("done");},1600);
   }).catch(function(err){
     state.busy=false;$("aiBtn").disabled=false;setProgress(null);
@@ -1798,7 +2415,7 @@ function rematchToMaster(){
       return applyCandidate(0,wasPlaying?resumePos:null);
     }).then(function(){
       state.busy=false;
-      setStatus("Re-matched to <b>"+state.masterTempo+" BPM · "+keyName(state.masterKey,state.masterMode)+
+      setStatus("Re-matched to <b>"+fmtBpm(state.masterTempo)+" BPM · "+keyName(state.masterKey,state.masterMode)+
         "</b> — score "+cand.score+"/100. Hit AI AUTO-MIX to search 8 fresh mixes.");
     }).catch(function(){
       state.busy=false;setProgress(null);
@@ -1808,10 +2425,15 @@ function rematchToMaster(){
 
 /* ---------------- playback graph (shared live + export) ---------------- */
 function arrangementDuration(){
-  if(state.bars==="full"&&state.tracks.length){
+  if(!state.tracks.length)return 0;
+  if(state.bars==="full"){
+    /* full song: longest stem end to end on the master timeline */
     var mx=0;
     state.tracks.forEach(function(t){
-      var d=(state.aiOn&&!state.bypass&&t.processed)?t.processed.duration:t.buffer.duration;
+      var d;
+      if(state.aiOn&&!state.bypass&&t.processed)
+        d=t.gridOffset+(t.processed.duration-t.alignMaster);
+      else d=t.buffer.duration;
       if(d>mx)mx=d;
     });
     return Math.max(4,mx);
@@ -1819,21 +2441,36 @@ function arrangementDuration(){
   var bars=parseInt(state.bars,10)||16;
   return bars*4*60/state.masterTempo;
 }
-function sectionBars(){
-  if(state.bars==="full")return [2,4,6,2,2];
+function sectionBars(tempo){
+  if(state.bars==="full"){
+    /* sections scaled in bars to the song's real length */
+    var barDur=4*60/(tempo||state.masterTempo);
+    var total=Math.max(8,Math.round((arrangementDuration()-state.gridOrigin)/barDur));
+    if(total>=20)return [2,2,total-10,4,2];
+    var drop=Math.max(2,total-6);
+    return [2,2,drop,Math.max(1,total-4-drop),1];
+  }
   return SECTION_BARS[parseInt(state.bars,10)]||SECTION_BARS[16];
 }
 function sectionBounds(dur,tempo){
   /* returns [startSec...] for intro/build/drop/breakdown/outro, bar-aligned */
-  var bars=sectionBars(), total=bars.reduce(function(a,b){return a+b;},0);
-  var bounds=[0], acc=0;
-  for(var i=0;i<4;i++){ acc+=bars[i]; bounds.push(dur*acc/total); }
+  var barDur=4*60/(tempo||state.masterTempo);
+  var bars=sectionBars(tempo), bounds=[0], acc=0;
+  if(state.bars==="full"){
+    for(var i=0;i<4;i++){ acc+=bars[i]; bounds.push(state.gridOrigin+acc*barDur); }
+    bounds.push(dur);
+    return bounds;
+  }
+  var total=bars.reduce(function(a,b){return a+b;},0);
+  for(var j=0;j<4;j++){ acc+=bars[j]; bounds.push(dur*acc/total); }
   bounds.push(dur);
   return bounds;
 }
 function dropStartBar(){ var b=sectionBars(); return b[0]+b[1]; }
 function sectionGainAt(t,pos,dur,tempo){
-  var gains=(t&&t.sectionGains)||SECTION_GAINS[t?t.role:"other"]||SECTION_GAINS.other;
+  var gains=state.bars==="full"
+    ?(FULL_SECTION_GAINS[t?t.role:"other"]||FULL_SECTION_GAINS.other)
+    :((t&&t.sectionGains)||SECTION_GAINS[t?t.role:"other"]||SECTION_GAINS.other);
   var bounds=sectionBounds(dur,tempo||state.masterTempo);
   var bar=60/(tempo||state.masterTempo)*4;
   var idx=0;
@@ -1852,9 +2489,8 @@ function phraseStartOf(t){
   if(start<0||start>t.buffer.duration-1)start=Math.max(0,a.downbeat-pickup);
   return start;
 }
-function loopBarsFor(t,tempoRatio,tempo){
-  var a=t.analysis;
-  var availMaster=(t.buffer.duration-phraseStartOf(t))/Math.max(tempoRatio,0.01);
+function loopBarsFor(t,tempoRatio,tempo,phraseStart){
+  var availMaster=(t.buffer.duration-(phraseStart!==undefined?phraseStart:phraseStartOf(t)))/Math.max(tempoRatio,0.01);
   var barMaster=4*60/tempo, availBars=availMaster/barMaster;
   var opts=[8,4,2,1];
   for(var i=0;i<opts.length;i++)if(availBars>=opts[i]*0.92)return opts[i];
@@ -1875,34 +2511,56 @@ function buildChain(ctx,t,destination,startAt,pos,dur,opts){
   var arrangement=opts.arrangement!==undefined?opts.arrangement:(useAI&&state.arrangement);
   var tempo=opts.tempo||state.masterTempo;
   var rate=opts.rate||1;
-  var buf=(useAI&&t.processed&&!rate)?t.processed:t.buffer;
-  var src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+  /* NOTE: this must key off opts.rate, not rate — rate defaults to 1, and
+     keying off it meant the tempo/key-matched buffer was never actually
+     played; stems ran at original tempo and drifted off the grid. */
+  var buf=(useAI&&t.processed&&!opts.rate)?t.processed:t.buffer;
+  var src=ctx.createBufferSource(); src.buffer=buf;
   if(rate!==1)src.playbackRate.value=rate;
-  var a=t.analysis, barDur=4*60/tempo;
-  var pickupDur=a.pickupBeats*60/a.bpm;
-  var align, loopMasterDur;
-  if(rate!==1){
-    /* audition excerpt: buffer starts at phrase start, pickup included */
-    align=pickupDur;
-    loopMasterDur=(opts.loopBars||4)*barDur;
+  var barDur=4*60/tempo;
+  /* Timeline mapping. align = bar-1 point inside buf; gridOffset = where
+     that bar 1 sits on the arrangement timeline; pickup = seconds of
+     pickup before bar 1 (master time); loopDur = whole-bar loop length
+     in master seconds, 0 = play through once (full song). Offsets are
+     applied by shifting the source position, never by a delay node —
+     a fixed delay would put audio behind the ducking/section grid. */
+  var align,gridOffset,pickup,loopDur;
+  if(opts.rate){
+    align=opts.align||0;gridOffset=opts.gridOffset||0;
+    pickup=opts.pickup||0;loopDur=opts.loopDur||4*barDur;
   }else if(useAI&&t.processed){
-    align=(t.processedAlign!==undefined?t.processedAlign:a.downbeat/Math.max(t.tempoRatio,0.01));
-    loopMasterDur=(t.processedLoopBars||loopBarsFor(t,t.tempoRatio,tempo))*barDur;
-    if(state.bars==="full"&&!opts.loopBars)loopMasterDur=Math.max(barDur,buf.duration-align);
+    align=t.alignMaster;gridOffset=t.gridOffset;
+    pickup=t.pickupMaster;loopDur=t.loopDurMaster;
   }else{
-    align=a.downbeat;
-    loopMasterDur=Math.max(barDur,buf.duration-align);
+    /* raw A/B: original stack from the file starts, honestly unmixed */
+    align=0;gridOffset=0;pickup=0;loopDur=buf.duration;
   }
   if(align>=buf.duration)align=0;
-  var loopBufDur=Math.min(buf.duration-align,loopMasterDur*rate);
-  if(loopBufDur<0.1)loopBufDur=Math.max(0.1,buf.duration-align);
-  src.loopStart=align; src.loopEnd=align+loopBufDur;
-  /* whole-bar shift so the phrase entrance lands on its section's bar 1;
-     pickup stays attached before that bar 1, never warped */
-  var shiftDur=(arrangement&&useAI&&!rate)?(t.barShiftBars||0)*barDur:0;
-  var posInLoop=((pos+shiftDur)%loopMasterDur+loopMasterDur)%loopMasterDur;
-  var offset=align+posInLoop*rate;
-  if(offset>=align+loopBufDur)offset=align;
+  var offsetSec=opts.rate?0:(((t.autoOffsetMs||0)+(t.nudgeMs||0))/1000);
+  var stemPos=pos-gridOffset-offsetSec;
+  var startDelay=0,offset,ended=false;
+  if(loopDur>0&&stemPos>=-pickup){
+    /* loop region includes the pickup before bar 1, so the pickup plays
+       attached to its bar every repeat */
+    var m=((stemPos+pickup)%loopDur+loopDur)%loopDur-pickup;
+    offset=align+m*rate;
+    src.loop=true;
+    src.loopStart=Math.max(0,align-pickup*rate);
+    src.loopEnd=Math.min(buf.duration,src.loopStart+loopDur*rate);
+    if(src.loopEnd-src.loopStart<0.1){src.loopStart=align;src.loopEnd=buf.duration;}
+  }else if(stemPos<-pickup){
+    startDelay=-pickup-stemPos;
+    offset=Math.max(0,align-pickup*rate);
+    if(loopDur>0){
+      src.loop=true;
+      src.loopStart=offset;
+      src.loopEnd=Math.min(buf.duration,offset+loopDur*rate);
+    }
+  }else{
+    offset=align+stemPos*rate;
+    if(offset>=buf.duration-0.01){ended=true;offset=align;}
+  }
+  offset=clamp(offset,0,Math.max(0,buf.duration-0.01));
 
   var node=src;
   function connect(next){ node.connect(next); node=next; return next; }
@@ -1923,12 +2581,13 @@ function buildChain(ctx,t,destination,startAt,pos,dur,opts){
       var dh=ctx.createBiquadFilter(); dh.type="peaking"; dh.frequency.value=5200; dh.Q.value=0.8; dh.gain.value=t.deharshGain; connect(dh);
     }
   }
-  var delay=ctx.createDelay(1); delay.delayTime.value=0.25+t.nudgeMs/1000; connect(delay);
   var duck=ctx.createGain(); duck.gain.value=1; connect(duck);
   var section=ctx.createGain();
   section.gain.value=arrangement?sectionGainAt(t,pos,dur,tempo):(opts.sectionGain!==undefined?opts.sectionGain:1);
   connect(section);
-  var gain=ctx.createGain(); gain.gain.value=opts.gain!==undefined?opts.gain:effectiveGain(t); connect(gain);
+  var gain=ctx.createGain();
+  gain.gain.value=ended?0:(opts.gain!==undefined?opts.gain:effectiveGain(t));
+  connect(gain);
   var pan=makePanner(ctx,useAI?t.pan:0); node.connect(pan.node); pan.node.connect(destination);
 
   if(arrangement){
@@ -1949,18 +2608,19 @@ function buildChain(ctx,t,destination,startAt,pos,dur,opts){
   if(useAI&&t.duckDepth>0&&duckAmt>0){
     var beatDur=60/tempo;
     var depth=1-clamp(t.duckDepth*(duckAmt/0.55),0,0.5);
-    var firstBeat=Math.ceil(pos/beatDur);
-    var lastBeat=Math.floor((pos+dur)/beatDur);
+    var grid0=opts.rate?gridOffset:(state.bars==="full"?state.gridOrigin:0);
+    var firstBeat=Math.ceil((pos-grid0)/beatDur);
+    var lastBeat=Math.floor((pos+dur-grid0)/beatDur);
     for(var bIdx=firstBeat;bIdx<=lastBeat;bIdx++){
-      var bt=startAt+(bIdx*beatDur-pos);
+      var bt=startAt+(grid0+bIdx*beatDur-pos);
       if(bt<startAt)continue;
       duck.gain.setValueAtTime(1,bt);
       duck.gain.linearRampToValueAtTime(depth,bt+0.008);
       duck.gain.linearRampToValueAtTime(1,bt+Math.min(0.24,beatDur*0.6));
     }
   }
-  src.start(startAt,offset);
-  return {source:src,gain:gain,pan:pan,delay:delay};
+  src.start(startAt+startDelay,offset);
+  return {source:src,gain:gain,pan:pan};
 }
 function anySolo(){ return state.tracks.some(function(t){return t.solo;}); }
 function effectiveGain(t){
@@ -1973,12 +2633,37 @@ function currentPos(){
   if(!state.playing||!AC)return state.pos;
   return state.startPos+(AC.currentTime-state.startCtxTime);
 }
+var clickNodes=[];
 function stopSources(){
   Object.keys(liveNodes).forEach(function(id){
     try{ liveNodes[id].source.stop(); }catch(e){}
     try{ liveNodes[id].source.disconnect(); }catch(e){}
   });
   liveNodes={};
+  clickNodes.forEach(function(n){ try{n.stop();}catch(e){} try{n.disconnect();}catch(e){} });
+  clickNodes=[];
+}
+/* Metronome click on the exact master grid — bar 1 accented — so the
+   landing can be heard and checked against the stems. Live only;
+   never in the WAV export. */
+function scheduleClicks(startAt,pos,dur){
+  if(!state.click||!AC)return;
+  var beatDur=60/state.masterTempo;
+  var grid0=state.bars==="full"&&state.aiOn&&!state.bypass?state.gridOrigin:0;
+  var first=Math.ceil((pos-grid0)/beatDur);
+  var last=Math.floor((pos+dur-grid0)/beatDur);
+  for(var b=first;b<=last;b++){
+    var when=startAt+(grid0+b*beatDur-pos);
+    if(when<startAt)continue;
+    var accent=((b%4)+4)%4===0;
+    var osc=AC.createOscillator(),g=AC.createGain();
+    osc.type="sine";osc.frequency.value=accent?1960:1318;
+    g.gain.setValueAtTime(accent?0.42:0.2,when);
+    g.gain.exponentialRampToValueAtTime(0.001,when+0.055);
+    osc.connect(g);g.connect(masterGain);
+    osc.start(when);osc.stop(when+0.07);
+    clickNodes.push(osc);
+  }
 }
 function startPlayback(pos){
   if(!state.tracks.length){ toast("Add stems first — or load the demo."); return; }
@@ -1990,6 +2675,7 @@ function startPlayback(pos){
   state.tracks.forEach(function(t){
     liveNodes[t.id]=buildChain(AC,t,masterGain,startAt,pos,dur,false);
   });
+  scheduleClicks(startAt,pos,dur-pos);
   state.playing=true; state.startCtxTime=startAt; state.startPos=pos; state.pos=pos;
   updateTransport();
 }
@@ -2059,7 +2745,7 @@ function renderTracks(){
         '<button class="icon-btn'+(t.solo?" on-solo":"")+'" data-act="solo" type="button" aria-label="Solo">S</button>'+
       '</div>'+
       '<div class="badges">'+
-        '<span'+bpmWarn+'>Tempo <b>'+a.bpm+' BPM</b> <span class="conf">'+confPct(a.bpmConf)+' conf</span></span>'+
+        '<span'+bpmWarn+'>Tempo <b>'+fmtBpm(a.bpm)+' BPM</b> <span class="conf">'+confPct(a.bpmConf)+' conf</span></span>'+
         '<span'+keyWarn+'>Key <b>'+keyName(a.key,a.mode)+'</b> <span class="conf">'+confPct(a.keyConf)+' conf</span></span>'+
         '<span class="badge">Loudness <b>'+a.lufs+' LUFS</b></span>'+
         '<span class="badge">Peak <b>'+a.peakDb+' dB</b></span>'+
@@ -2067,6 +2753,8 @@ function renderTracks(){
         '<span class="badge">Entrance <b>bar '+(a.entranceBar+1)+(a.pickupBeats>0?', '+a.pickupBeats+'-beat pickup':', beat 1')+'</b></span>'+
         (a.trimStart>0.05?'<span class="badge">Silence trimmed <b>'+a.trimStart.toFixed(2)+'s</b></span>':"")+
         (state.hasMixed&&t.role==="vocal"?'<span class="badge">Vocal stretch <b>'+((t.tempoRatio-1)*100>=0?"+":"")+((t.tempoRatio-1)*100).toFixed(1)+'% · '+(t.semis===0?"0 st":(t.semis>0?"+":"")+t.semis+" st")+'</b></span>':"")+
+        (state.hasMixed&&t.alignErrMs!==null&&t.alignErrMs!==undefined?'<span class="badge'+(Math.abs(t.alignErrMs)>15?" warn":"")+'">Beat error <b>'+t.alignErrMs+' ms</b>'+(Math.abs(t.autoOffsetMs)>=1?' <span class="conf">auto-corrected '+(t.autoOffsetMs>0?"+":"")+Math.round(t.autoOffsetMs)+' ms</span>':"")+'</span>':"")+
+        (state.hasMixed&&t.loopsToCover&&state.bars==="full"?'<span class="badge">Loops to cover full song</span>':"")+
         '<span class="badge">Voice/activity <b>'+Math.round(a.vocalScore*100)+'%</b> · active '+a.activity+'%</span>'+
       '</div>'+
       '<canvas class="wave" aria-label="Waveform with beat grid"></canvas>'+
@@ -2089,6 +2777,8 @@ function renderTracks(){
 
     card.querySelector('[data-act="role"]').addEventListener("change",function(ev){
       t.role=ev.target.value; t.aiNote="";
+      /* beat grid is read with a role-appropriate envelope — re-read it */
+      t.analysis=analyseBuffer(t.buffer,t.role);
       if(state.hasMixed){ state.aiOn=false; state.hasMixed=false; $("aiBtn").classList.add("pulse");
         setStatus("Role changed — hit <b>AI AUTO-MIX</b> to re-mix around the new role."); }
       renderTracks(); updateConsole();
@@ -2112,7 +2802,10 @@ function renderTracks(){
     card.querySelector('[data-act="nudge"]').addEventListener("input",function(ev){
       t.nudgeMs=parseInt(ev.target.value,10);
       card.querySelector('[data-out="nudge"]').textContent=t.nudgeMs+" ms";
-      if(liveNodes[t.id])liveNodes[t.id].delay.delayTime.value=0.25+t.nudgeMs/1000;
+    });
+    card.querySelector('[data-act="nudge"]').addEventListener("change",function(){
+      restartIfPlaying();
+      toast(t.name+" nudged "+(t.nudgeMs>0?"+":"")+t.nudgeMs+" ms — turn on Click to hear it against the grid.");
     });
     var splitBtn=card.querySelector('[data-act="split"]');
     if(splitBtn)splitBtn.addEventListener("click",function(){ bandSplit(t); });
@@ -2173,11 +2866,14 @@ function renderCandidates(){
     b.innerHTML='<span class="rank">#'+(i+1)+'</span>'+
       '<span class="cmain"><span class="cname">'+esc(cand.def.name)+
       (i===0?'<span class="tag">BEST</span>':"")+'</span>'+
-      '<span class="cmeta" style="display:block">'+cand.def.tempo+' BPM · '+keyName(cand.def.key,cand.def.mode)+
+      '<span class="cmeta" style="display:block">'+fmtBpm(cand.def.tempo)+' BPM · '+keyName(cand.def.key,cand.def.mode)+
       ' · '+esc(cand.def.trait)+
+      (cand.render&&cand.render.alignErrMs!==null&&cand.render.alignErrMs!==undefined
+        ?' · measured grid error '+cand.render.alignErrMs+' ms':"")+
       (sub?'<br>beat '+Math.round(sub.beat)+' · harmony '+Math.round(sub.harmony)+
         (sub.vocal!==null?' · vocal '+Math.round(sub.vocal):"")+
-        ' · bars '+Math.round(sub.bar)+' · sound '+Math.round(sub.render):"")+
+        ' · bars '+Math.round(sub.bar)+' · musicality '+Math.round(sub.musicality||0)+
+        ' · sound '+Math.round(sub.render):"")+
       '</span></span>'+
       '<span class="cscore">'+cand.score+'<small>/ 100</small></span>';
     b.addEventListener("click",function(){
@@ -2200,11 +2896,14 @@ function updateConsole(){
   $("tempoSlider").value=state.masterTempo;
   $("duckSlider").value=Math.round(state.duck*100);
   $("duckOut").textContent=Math.round(state.duck*100)+"%";
-  $("tempoOut").textContent=state.masterTempo+" BPM";
+  $("tempoOut").textContent=fmtBpm(state.masterTempo)+" BPM";
   $("keySelect").value=state.masterKey+"-"+state.masterMode;
-  $("timelineMeta").textContent=state.masterTempo+" BPM · "+keyName(state.masterKey,state.masterMode)+" · "+(state.bars==="full"?"full length":state.bars+" bars")+" · tap a section to jump there";
+  $("timelineMeta").textContent=fmtBpm(state.masterTempo)+" BPM · "+keyName(state.masterKey,state.masterMode)+" · "+
+    (!state.tracks.length?"full song length once stems are loaded"
+      :(state.bars==="full"?"full song "+fmtTime(arrangementDuration()):state.bars+" bars · "+fmtTime(arrangementDuration())))+
+    " · tap a section to jump there";
   $("timeline").classList.toggle("off",!state.arrangement||state.bypass);
-  $("timeTotal").textContent=fmtTime(arrangementDuration());
+  $("timeTotal").textContent=state.tracks.length?fmtTime(arrangementDuration()):"—:—";
   var score=state.hasMixed?state.score:null;
   $("scoreNum").textContent=score===null?"—":score;
   $("scoreArc").style.strokeDashoffset=score===null?245:245-(245*score/100);
@@ -2213,7 +2912,11 @@ function updateConsole(){
       score>=78?"Best of 8 — strong mix, small compromises the report spells out.":
       score>=62?"Best of 8 — workable; check the bigger shifts in the report.":
       "Best of 8, but these stems fight each other; stems closer in key/tempo will score higher.";
-    $("scoreTxt").innerHTML="<b>"+verdict+"</b> "+state.tracks.length+" stems at "+state.masterTempo+" BPM in "+keyName(state.masterKey,state.masterMode)+".";
+    if(state.alignReport&&!state.alignReport.pass)
+      verdict="Beat lock not verified within 15 ms — not calling this perfect. See the report, use Click + nudge.";
+    else if(state.alignReport&&state.alignReport.pass)
+      verdict+=" Beat lock measured ≤"+state.alignReport.maxErrMs+" ms.";
+    $("scoreTxt").innerHTML="<b>"+verdict+"</b> "+state.tracks.length+" stems at "+fmtBpm(state.masterTempo)+" BPM in "+keyName(state.masterKey,state.masterMode)+", "+fmtTime(arrangementDuration())+" long.";
   }
   var rep=$("report");
   if(state.reportLines.length){
@@ -2270,7 +2973,7 @@ function exportWav(){
   }else{ glue.threshold.value=0; glue.ratio.value=1; comp.threshold.value=0; comp.ratio.value=1; }
   var trim=ctx.createGain(); trim.gain.value=dbToLin(state.masterTrimDb);
   mg.connect(glue); glue.connect(comp); comp.connect(trim); trim.connect(ctx.destination);
-  state.tracks.forEach(function(t){ buildChain(ctx,t,mg,0,0,dur,true); });
+  state.tracks.forEach(function(t){ buildChain(ctx,t,mg,0,0,dur,{}); });
   var rendering=ctx.startRendering();
   function done(buf){
     setProgress(null);
@@ -2281,7 +2984,7 @@ function exportWav(){
     a.download="mashup-"+state.masterTempo+"bpm-"+NOTES[state.masterKey].replace("#","sharp")+(state.masterMode==="minor"?"m":"")+".wav";
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },4000);
-    setStatus("<b>WAV exported</b> — "+fmtTime(dur)+" at "+state.masterTempo+" BPM in "+keyName(state.masterKey,state.masterMode)+".");
+    setStatus("<b>WAV exported</b> — "+fmtTime(dur)+" at "+fmtBpm(state.masterTempo)+" BPM in "+keyName(state.masterKey,state.masterMode)+".");
     toast("Mashup WAV downloading");
   }
   if(rendering&&rendering.then)rendering.then(done).catch(function(e){ setProgress(null); toast("Export failed: "+(e&&e.message||e)); });
@@ -2343,7 +3046,7 @@ function init(){
   $("clearBtn").addEventListener("click",function(){
     if(state.playing)pausePlayback();
     state.tracks=[]; state.aiOn=false; state.hasMixed=false; state.bypass=false;
-    state.candidates=[]; state.candIdx=-1; state.masterTrimDb=0; setStep("none");
+    state.candidates=[]; state.candIdx=-1; state.masterTrimDb=0; state.alignReport=null; state.gridOrigin=0; setStep("none");
     state.reportLines=[]; state.score=null; state.pos=0;
     $("report").innerHTML='<li class="none">Nothing mixed yet. Load the demo stems or add your own, then hit AI AUTO-MIX.</li>';
     $("scoreTxt").innerHTML="Add stems and hit <b>AI AUTO-MIX</b>. The score weighs tempo/key shift size, loudness balance, role coverage and headroom.";
@@ -2401,7 +3104,7 @@ function init(){
   });
   $("tempoSlider").addEventListener("input",function(ev){
     state.masterTempo=parseInt(ev.target.value,10);
-    $("tempoOut").textContent=state.masterTempo+" BPM";
+    $("tempoOut").textContent=fmtBpm(state.masterTempo)+" BPM";
     updateConsole(); rematchToMaster();
   });
   $("keySelect").addEventListener("change",function(ev){
@@ -2416,7 +3119,36 @@ function init(){
   $("duckSlider").addEventListener("change",restartIfPlaying);
   $("barsSelect").addEventListener("change",function(ev){
     state.bars=ev.target.value; state.pos=0;
-    updateConsole(); restartIfPlaying();
+    updateConsole();
+    if(state.hasMixed&&state.candidates.length&&!state.busy){
+      /* processed buffers differ between full-song and loop modes —
+         re-prepare the current mix at the new length and re-verify */
+      var wasPlaying=state.playing;
+      if(wasPlaying)stopSources();
+      state.busy=true;
+      setStatus("Re-preparing at <b>"+(state.bars==="full"?"full song length":state.bars+" bars")+"</b> and re-verifying beat lock…");
+      /* params depend on length mode (loop bars, bar shift) — rebuild */
+      var cur=state.candidates[state.candIdx];
+      var rebuilt=buildCandidate(cur.def);
+      rebuilt.cache=cur.cache;rebuilt.score=cur.score;rebuilt.sub=cur.sub;rebuilt.render=cur.render;
+      state.candidates[state.candIdx]=rebuilt;
+      applyCandidate(state.candIdx,wasPlaying?0:null).then(function(gate){
+        state.busy=false;
+        setStatus("<b>"+(state.bars==="full"?"Full song":""+state.bars+" bars")+" — "+fmtTime(arrangementDuration())+".</b> "+
+          (gate&&gate.pass?"Beat lock verified ≤"+gate.maxErrMs+" ms.":"Beat lock not verified within 15 ms — see report."));
+      }).catch(function(){ state.busy=false; setProgress(null); });
+    }else restartIfPlaying();
+  });
+  $("clickBtn").addEventListener("click",function(){
+    ensureCtx();
+    state.click=!state.click;
+    var b=$("clickBtn");
+    b.textContent=state.click?"Click: on":"Click: off";
+    b.classList.toggle("on",state.click);
+    b.setAttribute("aria-pressed",state.click?"true":"false");
+    if(state.playing)startPlayback(clamp(currentPos(),0,arrangementDuration()-0.05));
+    else if(state.click&&state.tracks.length)startPlayback(state.pos>=arrangementDuration()-0.1?0:state.pos);
+    toast(state.click?"Metronome on — accented click is bar 1 of the master grid":"Metronome off");
   });
   $("arrToggle").addEventListener("change",function(ev){
     state.arrangement=ev.target.checked; updateConsole(); restartIfPlaying();
