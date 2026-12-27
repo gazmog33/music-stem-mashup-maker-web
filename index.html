@@ -85,6 +85,17 @@ button:disabled{opacity:.45;cursor:wait}
 .seg.s3{background:linear-gradient(160deg,rgba(244,114,182,.24),rgba(244,114,182,.05))}
 .seg.s4{background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(251,191,36,.04))}
 @media(max-width:640px){.seg{padding:8px 7px}.seg .ds{display:none}.seg .nm{font-size:11px}}
+@media(max-width:640px){
+  .hero{padding:8px 2px 2px}
+  .hero h1{font-size:29px}
+  .hero p{font-size:14px;margin-top:8px;line-height:1.45}
+  .pills{gap:6px;margin-top:10px}
+  .pill{font-size:11px;padding:4px 8px}
+  .hero-actions{gap:8px;margin-top:14px}
+  .hero-actions .btn{padding:10px 14px;min-height:44px;font-size:14px}
+  .hero-actions .btn-ai{padding:11px 18px;font-size:15px}
+  .status{margin-top:10px}
+}
 .cands{display:flex;flex-direction:column;gap:8px}
 .cand{
   text-align:left;width:100%;border:1px solid var(--line);background:rgba(10,22,55,.5);
@@ -147,10 +158,13 @@ select.role{background:#0b1a42;border:1px solid var(--line2);border-radius:10px;
 .badge b{color:var(--cyan)}
 .badge .conf{color:var(--dim)}
 .badge.warn b{color:var(--warn)}
+.badge.warn{color:#fde68a;border-color:rgba(251,191,36,.45)}
+select.fx{width:100%;background:#0b1a42;border:1px solid var(--line2);border-radius:10px;padding:8px 9px;font-weight:700;font-size:13.5px;min-height:38px}
 .wave{width:100%;height:74px;display:block;margin-top:12px;border-radius:11px;background:rgba(4,10,30,.65);border:1px solid rgba(96,150,255,.14);cursor:pointer}
 .mix-line{margin-top:10px;font-size:13px;color:var(--mut);line-height:1.55}
 .mix-line b{color:#cfe0ff}
 .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:13px}
+.sliders .fxctl{grid-column:span 1}
 @media(max-width:560px){.sliders{grid-template-columns:1fr 1fr}}
 .ctl label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.03em;margin-bottom:5px}
 .ctl label output{font-family:"JetBrains Mono",monospace;color:var(--cyan);font-weight:700}
@@ -250,6 +264,8 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
       <span class="pill"><b>Tries 8 mixes</b>, serves the best</span>
       <span class="pill"><b>Beat-lock verified</b> ≤15 ms or it says so</span>
       <span class="pill">Beat + key matching</span>
+      <span class="pill">Timing checked on first <b>90 s</b> — low confidence says so</span>
+      <span class="pill">Per-stem mute · volume · quick effect</span>
       <span class="pill">EQ carving &amp; sidechain ducking</span>
       <span class="pill">Export WAV</span>
     </div>
@@ -297,7 +313,7 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
     <main>
       <div class="drop" id="drop">
         <div class="big">Drag songs or stems here</div>
-        <p>Vocals, drums, bass, melody — or whole songs. Roles are guessed from filenames (vocal, acapella, drums, bass…) and you can change them on each track. MP3, WAV, M4A, OGG, FLAC.</p>
+        <p>Vocals, drums, bass, melody — or whole songs. Drop separated stem files together; each stem gets its own mute, solo, volume, pan, nudge and quick effect. Roles are guessed from filenames (vocal, acapella, drums, bass…) and you can change them on each track. MP3, WAV, M4A, OGG, FLAC.</p>
         <div class="row">
           <button class="btn" id="addBtn2" type="button">Choose files</button>
           <button class="btn" id="clearBtn" type="button">Clear all</button>
@@ -312,10 +328,12 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
       <section class="panel limits">
         <h2>Honest limits, so you can trust the mix</h2>
         <p><b>“AI auto-mix” here is on-device DSP</b> — real tempo/key/loudness analysis plus a rule-based mixing engine, running entirely in your browser. It is not a cloud model, and your files are never uploaded.</p>
-        <p><b>Stem separation:</b> true studio separation of a finished song (pulling a clean vocal out of a full mix) needs a large separation model that can’t run in this page. The in-browser option is <b>band-split</b> on any full song — low / mid / high frequency bands you can rebalance. It’s labelled as band-split, never as real stems. For cleanest mashups, feed it real stems or acapellas when you have them.</p>
+        <p><b>Stem separation:</b> true studio separation of a finished song (pulling a clean vocal out of a full mix) needs a large separation model that can’t run in this page. The in-browser option is <b>band-split</b> on any full song — low / mid / high frequency bands you can rebalance. It’s labelled as band-split, never as real stems. For cleanest mashups, feed it real stems or acapellas when you have them. <b>DeFormer-style 12-stem separation needs a server/GPU model and is not bundled in this page</b> — if you already have separated stem files from elsewhere, drop them in and each one is handled as its own stem.</p>
         <p><b>Vocals are protected.</b> Tempo changes use a formant-preserving phase vocoder, so speeding or slowing the mix never chipmunks or drags the voice. Key-matching a vocal is capped at ±2 semitones with formant correction, and the master tempo/key move to meet the vocal first — candidates that would stretch a vocal past ±4% or shift it more than a semitone are scored down hard, so the winning mix is one where the vocal still sounds like itself. The report shows each vocal's exact stretch % and semitones.</p>
         <p><b>Other stems</b> use phase-vocoder stretch (tonal) or transient-aware WSOLA (drums), so tempo and key move independently. The engine prefers half/double-time, the nearest compatible key, and shifts inside ±8% tempo — and tells you exactly what it shifted.</p>
         <p><b>“Best of 8” is scored, not magic:</b> each candidate is rendered and measured (beat lock, key clash, spectral masking, loudness balance, headroom, stereo width, vocal clarity, plus musicality — harmonic consonance, phrase-length matching, energy-arc fit, bass/root agreement, clutter). That reliably picks the cleanest combination, but your ears are the final judge — that's why the runners-up are one tap away.</p>
+        <p><b>Timing is checked before committing:</b> the beat check uses up to the <b>first 90 seconds</b> of each stem to judge beat confidence. If no confident beat is found, the stem is labelled <b>“beat matching off / low confidence”</b> and left at its native tempo and entrance — the vocal is not forced onto the backing just to look aligned.</p>
+        <p><b>Downbeat + vocal activity</b> is one ranking signal across the 8 candidates (the Sonata Cadence concept; its published downbeat F1 is about 0.620, so it is useful for ranking, not proof). It is <b>never the sole bar placer</b> — bar 1 still comes from the joint beat/bar-accent search, the entrance/pickup geometry, and the measured ≤15&nbsp;ms verification. Downbeat confidence is shown on every stem and in the report.</p>
         <p><b>Full length, verified on-beat:</b> the served mix, timeline and WAV export cover the longest stem end to end; a shorter loop stem repeats on whole bars to cover it and the report labels it. Before the winner plays, every stem is re-measured against the master grid, offsets (and tempo drift) are auto-corrected and re-rendered until the measured error is within 15&nbsp;ms — the report shows the numbers. If a stem's grid can't be read confidently, it says so plainly instead of calling it perfect; the <b>Click</b> metronome in the transport and the per-stem fine-nudge sliders let you hear and trim the grid yourself.</p>
       </section>
     </main>
@@ -588,7 +606,9 @@ function analyseBuffer(buffer,roleHint){
   }
   /* onset envelope: cheap time-domain flux at hop 512 (fine beat grid) */
   var HOP=512, onset=[], lowOnset=[], frameRms=[];
-  var maxOnsetFrames=Math.min(Math.floor(len/HOP), Math.floor(sr*120/HOP));
+  /* timing check window: up to the first 90 seconds decide beat
+     confidence before the engine commits to beat matching */
+  var maxOnsetFrames=Math.min(Math.floor(len/HOP), Math.floor(sr*90/HOP));
   var prevE=0, prevHf=0, prevLow=0, lpState=0;
   var lpAlpha=1-Math.exp(-2*Math.PI*115/sr);
   for(var f=0;f<maxOnsetFrames;f++){
@@ -1034,11 +1054,24 @@ function analyseBuffer(buffer,roleHint){
     shortTermDb:Math.round(shortTermDb*10)/10, bands:bands,
     width:Math.round(width*100)/100, corrLR:Math.round(corrLR*100)/100,
     barConf:Math.round(barConf*100)/100, pickupBeats:pickupBeats,
+    downbeatConf:Math.round(barConf*100)/100,
+    beatConf:Math.round(clamp(0.65*bpmConf+0.35*barConf,0,1)*100)/100,
+    beatConfident:(bpmConf>=0.45&&barConf>=0.35&&(0.65*bpmConf+0.35*barConf)>=0.45),
+    beatWindowSec:Math.round(Math.min(buffer.duration,90)*10)/10,
     barScores:barScores.map(function(x){return Math.round(x*1000)/1000;}),
     entranceBar:entranceBar, entBeatInBar:Math.round(entBeatInBar*100)/100, rawDownbeat:Math.round(rawDownbeat*1000)/1000
   };
 }
 function keyName(key,mode){ return NOTES[key]+(mode==="minor"?" minor":" major"); }
+function beatConfidentOf(t){
+  var a=t.analysis;
+  if(a.beatConfident!==undefined)return !!a.beatConfident;
+  return a.bpmConf>=0.45&&a.barConf>=0.35;
+}
+function downbeatConfOf(t){
+  var a=t.analysis;
+  return a.downbeatConf!==undefined?a.downbeatConf:a.barConf;
+}
 function guessRole(name){
   var n=name.toLowerCase();
   if(/vocal|acapella|a-cappella|vox|lead.?vox|sing/.test(n))return "vocal";
@@ -1054,7 +1087,7 @@ function newTrack(name,buffer,role,band){
   return {
     id:state.nextId++, name:name, buffer:buffer, role:r,
     band:band||null, analysis:a, processed:null, processedKey:"",
-    gainDb:0, pan:0, mute:false, solo:false, nudgeMs:0,
+    gainDb:0, pan:0, mute:false, solo:false, nudgeMs:0, quickFx:"none", quickFxAmt:50,
     hp:20, lp:19000, peakFreq:2500, peakGain:0,
     tempoRatio:1, semis:0, duckDepth:0, aiNote:"",
     sectionGains:null, deharshGain:0, barShiftBars:0,
@@ -1605,6 +1638,17 @@ function stemParamsFor(t,def,ctx){
   });
   var effBpm=a.bpm*Math.pow(2,bestK);
   var tempoRatio=def.tempo/effBpm;
+  /* No confident beat in the first-90s timing check: beat matching
+     stays OFF for this stem. A vocal is never forced (stretched /
+     snapped) onto a backing whose beat — or its own — can't be read
+     confidently; it keeps its native tempo and entrance. */
+  var beatMatchingOff=!beatConfidentOf(t)||(t.role==="vocal"&&ctx.backingLowConfidence);
+  if(beatMatchingOff){
+    bestK=0; effBpm=a.bpm; tempoRatio=1;
+    notes.push("beat matching off / low confidence (checked first "+(a.beatWindowSec||Math.min(t.buffer.duration,90))+
+      "s, beat conf "+confPct(a.beatConf!==undefined?a.beatConf:a.bpmConf)+") — left at native tempo"+
+      (t.role==="vocal"?", vocal not forced onto the backing":""));
+  }
   var stretchPct=(tempoRatio-1)*100;
   if(bestK!==0)notes.push("read as "+(bestK>0?"double":"half")+"-time");
   /* key: vocal capped at ±2 st, others ±4 exact / compatible otherwise */
@@ -1622,7 +1666,10 @@ function stemParamsFor(t,def,ctx){
       if(t.role==="vocal")semis=clamp(semis,-2,2);
     }
   }
-  if(t.role==="vocal"){
+  if(t.role==="vocal"&&beatMatchingOff)semis=0;
+  if(t.role==="vocal"&&beatMatchingOff){
+    notes.push("voice completely untouched (no tempo stretch, 0 semitones — not key-shifted onto the backing either)");
+  }else if(t.role==="vocal"){
     notes.push("vocal stretch "+(stretchPct>=0?"+":"")+stretchPct.toFixed(1)+"% tempo, "+
       (semis===0&&Math.abs(stretchPct)<0.3?"0 semitones — voice completely untouched":
        semis===0?"0 semitones, pitch & formants preserved":
@@ -1702,6 +1749,11 @@ function stemParamsFor(t,def,ctx){
       entranceBarMaster=Math.max(0,Math.round(entBars));
     }
   }
+  if(beatMatchingOff){
+    /* keep the stem's own entrance; do not snap it to a guessed bar 1 */
+    alignSource=clamp(a.entrance-pickupSrc,0,Math.max(0,t.buffer.duration-0.1));
+    entranceBarMaster=0;
+  }
   var phraseStartSource=alignSource+entranceBarMaster*effBarSrc-pickupSrc;
   if(phraseStartSource<0||phraseStartSource>t.buffer.duration-1)
     phraseStartSource=Math.max(0,alignSource-pickupSrc);
@@ -1723,15 +1775,17 @@ function stemParamsFor(t,def,ctx){
     conflict:conflict,notes:notes,stretchPct:stretchPct,
     alignSource:alignSource,entranceBarMaster:entranceBarMaster,
     pickupBeatsMaster:pickupBeatsMaster,pickupSrc:pickupSrc,
-    phraseStartSource:phraseStartSource,effBpm:effBpm
+    phraseStartSource:phraseStartSource,effBpm:effBpm,beatMatchingOff:beatMatchingOff
   };
 }
 function mixContext(){
   var counts={},primary={};
   state.tracks.forEach(function(t){ counts[t.role]=(counts[t.role]||0)+1; });
   Object.keys(counts).forEach(function(r){ primary[r]=primaryOf(r); });
+  var backingPrimary=primary.drums||primary.full||primary.bass||null;
   return {
     counts:counts,primary:primary,melodyIdx:0,otherIdx:0,
+    backingLowConfidence:!!(backingPrimary&&!beatConfidentOf(backingPrimary)),
     hasVocal:!!counts.vocal,hasBass:!!counts.bass,hasDrums:!!counts.drums,
     headroomDb:state.tracks.length>1?-2.2*Math.log2(state.tracks.length):0
   };
@@ -1825,8 +1879,37 @@ function analyticScore(cand){
     if(t.role!=="drums"&&!cand.params[t.id].conflict&&t.analysis.activity>62)busyTonal++;
   });
   if(busyTonal>2)musPen+=(busyTonal-2)*6;
+  /* --- downbeat + vocal-activity ranking signal ---
+     Sonata Cadence concept (published downbeat F1 ~0.620): useful to
+     rank candidates, never sole bar placer. Combines per-stem
+     downbeat confidence + entrance-on-downbeat geometry with how
+     the vocal's activity fits this candidate's density/ducking:
+     a busy vocal wants space (lower density, more ducking), a
+     sparse vocal can carry a denser backing. */
+  var dbPen=0,dbW=0;
+  state.tracks.forEach(function(t){
+    var p=cand.params[t.id],a=t.analysis;
+    var w3=t.role==="vocal"?2.2:(t.role==="drums"?1.6:1);
+    var frac2=Math.abs(a.entBeatInBar-Math.round(a.entBeatInBar));
+    if(a.pickupBeats>0)frac2=Math.min(frac2,Math.abs((a.entBeatInBar+a.pickupBeats)%4));
+    dbPen+=w3*((1-downbeatConfOf(t))*55+frac2*22+(p.beatMatchingOff?16:0));
+    dbW+=w3;
+    if(t.role==="vocal"&&cand.params[t.id]===cand.params[primaryOf("vocal")&&primaryOf("vocal").id]){
+      var act=a.activity; /* % of frames active in the timing window */
+      var idealDensity=act>62?0.6:(act>42?0.85:(act>24?1.0:1.15));
+      dbPen+=Math.abs(cand.def.density-idealDensity)*26;
+      var idealDuck=act>62?0.62:(act>42?0.5:0.38);
+      dbPen+=Math.abs(cand.def.duck-idealDuck)*18;
+      /* vocal entrance on a 4-bar downbeat boundary ranks higher */
+      var entMod2=((p.entranceBarMaster%4)+4)%4;
+      if(state.bars==="full"&&!p.beatMatchingOff)dbPen+=entMod2===0?0:(entMod2===2?3.5:7);
+      dbW+=1.4;
+    }
+  });
+  var downbeatScore=clamp(100-dbPen/Math.max(dbW,1),0,100);
   var sub={
     beat:clamp(100-beatPen/Math.max(beatW,1),0,100),
+    downbeat:downbeatScore,
     harmony:harmW?clamp(100-harmPen/harmW,0,100):92,
     masking:masking,
     vocal:hasVocal?clamp(100-vocalPen,0,100):null,
@@ -1938,9 +2021,9 @@ function scoreCandidate(cand){
   sub.render=renderScore;
   var total;
   if(sub.vocal!==null){
-    total=sub.beat*0.14+sub.harmony*0.10+sub.masking*0.10+sub.vocal*0.22+sub.bar*0.08+sub.musicality*0.12+renderScore*0.24;
+    total=sub.beat*0.13+sub.harmony*0.09+sub.masking*0.09+sub.vocal*0.20+sub.bar*0.07+sub.musicality*0.11+(sub.downbeat||70)*0.08+renderScore*0.23;
   }else{
-    total=sub.beat*0.18+sub.harmony*0.14+sub.masking*0.14+sub.bar*0.10+sub.musicality*0.12+renderScore*0.32;
+    total=sub.beat*0.16+sub.harmony*0.13+sub.masking*0.13+sub.bar*0.09+sub.musicality*0.11+(sub.downbeat||70)*0.08+renderScore*0.30;
   }
   /* measured alignment of the audition render is a hard factor, not a
      tiebreaker: a mix that measurably misses the grid cannot win */
@@ -2154,7 +2237,7 @@ function verifyAndCorrect(cand){
     chain=chain.then(function(){
       var m=measureGridError(t.processed,t.alignMaster,tempo,t.role);
       t._measure=m;
-      if(m.conf>0.3&&Math.abs(m.driftMs)>12&&m.spanSec>20&&state.bars==="full"){
+      if(!(cand.params[t.id]&&cand.params[t.id].beatMatchingOff)&&m.conf>0.3&&Math.abs(m.driftMs)>12&&m.spanSec>20&&state.bars==="full"){
         var p=cand.params[t.id];
         var factor=1+(m.driftMs/1000)/m.spanSec;
         p.tempoRatio*=factor;t.tempoRatio=p.tempoRatio;
@@ -2171,7 +2254,7 @@ function verifyAndCorrect(cand){
   return chain.then(function(){
     state.tracks.forEach(function(t){
       var m=t._measure;
-      if(m&&m.conf>0.25){
+      if(m&&m.conf>0.25&&!(cand.params[t.id]&&cand.params[t.id].beatMatchingOff)){
         t.autoOffsetMs=clamp(-m.errMs,-150,150);
       }
     });
@@ -2189,7 +2272,7 @@ function verifyAndCorrect(cand){
             var m=measureGridError(buf,0,tempo,t.role);
             t.alignErrMs=Math.round(m.errMs*10)/10;
             t._alignConf=m.conf;
-            if(m.conf>0.25&&Math.abs(m.errMs)>6&&n<2){
+            if(m.conf>0.25&&Math.abs(m.errMs)>6&&n<2&&!(cand.params[t.id]&&cand.params[t.id].beatMatchingOff)){
               t.autoOffsetMs=clamp(t.autoOffsetMs-m.errMs,-180,180);
               return attempt(n+1);
             }
@@ -2209,6 +2292,7 @@ function verifyAndCorrect(cand){
         var m=measureGridError(buf,state.bars==="full"?0:0,tempo,"full");
         if(m.conf>0.25&&Math.abs(m.errMs)>15&&n<1){
           state.tracks.forEach(function(t){
+            if(cand.params[t.id]&&cand.params[t.id].beatMatchingOff)return;
             t.autoOffsetMs=clamp(t.autoOffsetMs-m.errMs,-180,180);
             if(t.alignErrMs!==null)t.alignErrMs=Math.round((t.alignErrMs-m.errMs)*10)/10;
           });
@@ -2272,19 +2356,22 @@ function buildReport(cand,idx){
       (ar.mixErrMs!==null?", mix grid "+ar.mixErrMs+" ms":"")+
       ". This mix is <b>not</b> being called perfect: turn on the <b>Click</b> metronome, hear where it sits, and trim with the per-stem fine-nudge sliders.");
     if(ar.lowConf&&ar.lowConf.length)
-      report.push("<b>Low grid confidence</b> on "+ar.lowConf.map(esc).join(", ")+
-        " — its tempo/bar reading is uncertain, so its alignment couldn't be proven. Check it against the Click and nudge if needed.");
+      report.push("<b>Beat matching off / low confidence</b> on "+ar.lowConf.map(esc).join(", ")+
+        " — no confident beat in the first-90s timing check, so it was left at native tempo/entrance instead of being forced onto the backing, and its alignment couldn't be proven. Check it against the Click and nudge if needed.");
   }
   var sub=cand.sub;
   if(sub)report.push("Scores — beat lock <b>"+Math.round(sub.beat)+"</b> · harmony <b>"+Math.round(sub.harmony)+
     "</b> · masking <b>"+Math.round(sub.masking)+"</b>"+
     (sub.vocal!==null?" · vocal naturalness <b>"+Math.round(sub.vocal)+"</b>":"")+
-    " · bar alignment <b>"+Math.round(sub.bar)+"</b> · musicality <b>"+Math.round(sub.musicality||0)+
+    " · bar alignment <b>"+Math.round(sub.bar)+"</b> · downbeat+vocal activity <b>"+Math.round(sub.downbeat||0)+
+    "</b> (ranking signal only, never sole bar placer) · musicality <b>"+Math.round(sub.musicality||0)+
     "</b> · rendered sound <b>"+Math.round(sub.render)+"</b>.");
   state.tracks.forEach(function(t){
     var p=cand.params[t.id],a=t.analysis;
     var landing="";
-    if(state.bars==="full"){
+    if(p.beatMatchingOff){
+      landing=" <b>Beat matching off / low confidence</b> — native tempo and entrance kept, not snapped to bar 1. Downbeat confidence <b>"+confPct(downbeatConfOf(t))+"</b> (first "+(a.beatWindowSec||90)+"s check).";
+    }else if(state.bars==="full"){
       landing=" Entrance lands <b>bar "+(t.entranceBarMaster+1)+", beat 1</b>"+
         (p.pickupBeatsMaster>0?" (pickup of "+p.pickupBeatsMaster+" beat"+(p.pickupBeatsMaster===1?"":"s")+" kept before it)":"")+".";
       if(t.loopsToCover)landing+=" <b>Loops every "+Math.round(t.loopDurMaster/(4*60/def.tempo))+" bars</b> to cover the full song.";
@@ -2300,7 +2387,7 @@ function buildReport(cand,idx){
         (t._driftFixed?" · tempo drift of "+t._driftFixed+" ms over the song corrected by re-stretching":"")+"."
       :"";
     report.push("<b>"+esc(t.name)+"</b> ("+ROLE_META[t.role].label+"): "+esc(p.notes.join(", "))+
-      "; gain "+(p.gainDb>=0?"+":"")+p.gainDb+" dB."+landing+alignNote);
+      "; gain "+(p.gainDb>=0?"+":"")+p.gainDb+" dB. Downbeat confidence <b>"+confPct(downbeatConfOf(t))+"</b>."+landing+alignNote);
   });
   report.push(state.bars==="full"
     ?"Arranged across the full song (<b>intro → build → drop → breakdown → outro</b>, "+sectionBars().join("/")+" bars scaled to real length), entrances on bar 1, pickups kept attached before their bar."
@@ -2379,8 +2466,8 @@ function autoMix(fromDemo){
       toast("Best of 8 playing — beat lock verified, "+fmtTime(dur));
     }else if(gate&&gate.measuredPass){
       setStatus("<b>Playing the winner — "+esc(win.def.name)+", "+win.score+"/100, full length "+fmtTime(dur)+".</b> "+
-        "Measurable stems locked ≤"+gate.maxErrMs+" ms, but "+gate.lowConf.map(esc).join(", ")+
-        " couldn't be read confidently enough to prove — check it against <b>Click</b> and nudge if needed.");
+        "Measurable stems locked ≤"+gate.maxErrMs+" ms, but <b>beat matching off / low confidence</b> on "+gate.lowConf.map(esc).join(", ")+
+        " — no confident beat in the first 90 s, so it wasn't forced onto the backing. Check it against <b>Click</b> and nudge if needed.");
       toast("Best of 8 playing — one stem needs a Click check");
     }else{
       setStatus("<b>Playing "+esc(win.def.name)+" ("+win.score+"/100, "+fmtTime(dur)+") — but beat lock could not be verified within 15 ms.</b> "+
@@ -2581,6 +2668,39 @@ function buildChain(ctx,t,destination,startAt,pos,dur,opts){
       var dh=ctx.createBiquadFilter(); dh.type="peaking"; dh.frequency.value=5200; dh.Q.value=0.8; dh.gain.value=t.deharshGain; connect(dh);
     }
   }
+  /* per-stem quick effect (Mixxx-style one-slot FX): user-chosen,
+     amount-scaled, applied live, in candidate auditions and export */
+  (function(){
+    var fx=t.quickFx||"none", amt=clamp((t.quickFxAmt===undefined?50:t.quickFxAmt)/100,0,1);
+    if(fx==="none"||amt<=0)return;
+    if(fx==="bright"){
+      var hs=ctx.createBiquadFilter();hs.type="highshelf";hs.frequency.value=6200;hs.gain.value=amt*9;connect(hs);
+      var pr=ctx.createBiquadFilter();pr.type="peaking";pr.frequency.value=3200;pr.Q.value=0.9;pr.gain.value=amt*3.5;connect(pr);
+    }else if(fx==="warm"){
+      var ls=ctx.createBiquadFilter();ls.type="lowshelf";ls.frequency.value=220;ls.gain.value=amt*6;connect(ls);
+      var lp3=ctx.createBiquadFilter();lp3.type="lowpass";lp3.frequency.value=18000-amt*11500;lp3.Q.value=0.4;connect(lp3);
+    }else if(fx==="punch"){
+      var pk2=ctx.createBiquadFilter();pk2.type="peaking";pk2.frequency.value=120;pk2.Q.value=0.9;pk2.gain.value=amt*6;connect(pk2);
+      var comp=ctx.createDynamicsCompressor();
+      comp.threshold.value=-14-amt*14;comp.knee.value=14;comp.ratio.value=2+amt*4;
+      comp.attack.value=0.004;comp.release.value=0.16;connect(comp);
+    }else if(fx==="echo"||fx==="space"){
+      var dry=ctx.createGain();dry.gain.value=1;
+      var wet=ctx.createGain();wet.gain.value=fx==="echo"?amt*0.42:amt*0.3;
+      var dly=ctx.createDelay(1.2);
+      dly.delayTime.value=fx==="echo"?clamp((60/tempo)*0.75,0.08,0.9):0.13;
+      var fb=ctx.createGain();fb.gain.value=fx==="echo"?0.32+amt*0.3:0.45+amt*0.35;
+      var damp=ctx.createBiquadFilter();damp.type="lowpass";damp.frequency.value=fx==="echo"?4200:2600;
+      var merge=ctx.createGain();merge.gain.value=1;
+      node.connect(dry);dry.connect(merge);
+      node.connect(dly);dly.connect(damp);damp.connect(fb);fb.connect(dly);
+      damp.connect(wet);wet.connect(merge);
+      node=merge;
+    }else if(fx==="phone"){
+      var hp3=ctx.createBiquadFilter();hp3.type="highpass";hp3.frequency.value=300+amt*700;connect(hp3);
+      var lp4=ctx.createBiquadFilter();lp4.type="lowpass";lp4.frequency.value=5200-amt*2600;connect(lp4);
+    }
+  })();
   var duck=ctx.createGain(); duck.gain.value=1; connect(duck);
   var section=ctx.createGain();
   section.gain.value=arrangement?sectionGainAt(t,pos,dur,tempo):(opts.sectionGain!==undefined?opts.sectionGain:1);
@@ -2749,7 +2869,8 @@ function renderTracks(){
         '<span'+keyWarn+'>Key <b>'+keyName(a.key,a.mode)+'</b> <span class="conf">'+confPct(a.keyConf)+' conf</span></span>'+
         '<span class="badge">Loudness <b>'+a.lufs+' LUFS</b></span>'+
         '<span class="badge">Peak <b>'+a.peakDb+' dB</b></span>'+
-        '<span class="badge">Bar 1 <b>'+a.downbeat.toFixed(2)+'s</b> <span class="conf">'+confPct(a.barConf)+' conf</span></span>'+
+        '<span class="badge">Bar 1 / downbeat <b>'+a.downbeat.toFixed(2)+'s</b> <span class="conf">downbeat conf '+confPct(downbeatConfOf(t))+'</span></span>'+
+        (!beatConfidentOf(t)?'<span class="badge warn"><b>Beat matching off / low confidence</b> <span class="conf">first '+(a.beatWindowSec||90)+'s · beat conf '+confPct(a.beatConf!==undefined?a.beatConf:a.bpmConf)+'</span></span>':"")+
         '<span class="badge">Entrance <b>bar '+(a.entranceBar+1)+(a.pickupBeats>0?', '+a.pickupBeats+'-beat pickup':', beat 1')+'</b></span>'+
         (a.trimStart>0.05?'<span class="badge">Silence trimmed <b>'+a.trimStart.toFixed(2)+'s</b></span>':"")+
         (state.hasMixed&&t.role==="vocal"?'<span class="badge">Vocal stretch <b>'+((t.tempoRatio-1)*100>=0?"+":"")+((t.tempoRatio-1)*100).toFixed(1)+'% · '+(t.semis===0?"0 st":(t.semis>0?"+":"")+t.semis+" st")+'</b></span>':"")+
@@ -2766,6 +2887,13 @@ function renderTracks(){
           '<input type="range" min="-100" max="100" step="1" value="'+Math.round(t.pan*100)+'" data-act="pan" aria-label="Track pan"></div>'+
         '<div class="ctl"><label>Fine nudge <output data-out="nudge">'+t.nudgeMs+' ms</output></label>'+
           '<input type="range" min="-240" max="240" step="5" value="'+t.nudgeMs+'" data-act="nudge" aria-label="Fine timing nudge milliseconds"></div>'+
+        '<div class="ctl fxctl"><label>Quick effect</label>'+
+          '<select class="fx" data-act="quickfx" aria-label="Per-stem quick effect">'+
+          [["none","None"],["bright","Bright"],["warm","Warm"],["punch","Punch"],["echo","Echo (dotted beat)"],["space","Space wash"],["phone","Telephone"]].map(function(o){
+            return '<option value="'+o[0]+'"'+((t.quickFx||"none")===o[0]?" selected":"")+">"+o[1]+"</option>";
+          }).join("")+'</select></div>'+
+        '<div class="ctl"><label>Effect amount <output data-out="fxamt">'+(t.quickFxAmt===undefined?50:t.quickFxAmt)+'%</output></label>'+
+          '<input type="range" min="0" max="100" step="1" value="'+(t.quickFxAmt===undefined?50:t.quickFxAmt)+'" data-act="fxamt" aria-label="Quick effect amount"></div>'+
       '</div>'+
       '<div class="track-actions">'+
         (t.role==="full"&&!t.band?'<button class="mini-btn" data-act="split" type="button">Band-split into low / mid / high</button>':"")+
@@ -2806,6 +2934,18 @@ function renderTracks(){
     card.querySelector('[data-act="nudge"]').addEventListener("change",function(){
       restartIfPlaying();
       toast(t.name+" nudged "+(t.nudgeMs>0?"+":"")+t.nudgeMs+" ms — turn on Click to hear it against the grid.");
+    });
+    card.querySelector('[data-act="quickfx"]').addEventListener("change",function(ev){
+      t.quickFx=ev.target.value;
+      restartIfPlaying();
+      toast(t.name+" quick effect: "+ev.target.options[ev.target.selectedIndex].text+" — applies live and in the WAV export.");
+    });
+    card.querySelector('[data-act="fxamt"]').addEventListener("input",function(ev){
+      t.quickFxAmt=parseInt(ev.target.value,10);
+      card.querySelector('[data-out="fxamt"]').textContent=t.quickFxAmt+"%";
+    });
+    card.querySelector('[data-act="fxamt"]').addEventListener("change",function(){
+      restartIfPlaying();
     });
     var splitBtn=card.querySelector('[data-act="split"]');
     if(splitBtn)splitBtn.addEventListener("click",function(){ bandSplit(t); });
@@ -2872,7 +3012,7 @@ function renderCandidates(){
         ?' · measured grid error '+cand.render.alignErrMs+' ms':"")+
       (sub?'<br>beat '+Math.round(sub.beat)+' · harmony '+Math.round(sub.harmony)+
         (sub.vocal!==null?' · vocal '+Math.round(sub.vocal):"")+
-        ' · bars '+Math.round(sub.bar)+' · musicality '+Math.round(sub.musicality||0)+
+        ' · bars '+Math.round(sub.bar)+' · downbeat+vocal '+Math.round(sub.downbeat||0)+' · musicality '+Math.round(sub.musicality||0)+
         ' · sound '+Math.round(sub.render):"")+
       '</span></span>'+
       '<span class="cscore">'+cand.score+'<small>/ 100</small></span>';
