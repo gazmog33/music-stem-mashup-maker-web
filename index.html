@@ -245,6 +245,27 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
   .t-btn{padding:9px 11px;font-size:12.5px;white-space:nowrap;flex:none}
   #exportBtn{flex:1 1 100%}
 }
+/* ---------- SampLab second opinion ---------- */
+.samp-panel{margin-bottom:18px}
+.samp-panel .samp-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.samp-panel p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.55;max-width:760px}
+.samp-panel p b{color:#cfe0ff}
+.samp-link{text-decoration:none;flex:none}
+.samp-check{margin-top:13px;background:rgba(8,18,48,.55);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.samp-check h3{margin:0 0 3px;font-size:13.5px;font-weight:800}
+.samp-check h3 a{color:var(--cyan);text-decoration:none}
+.samp-check h3 a:hover{text-decoration:underline}
+.samp-check .samp-sub{margin:0 0 10px;color:var(--dim);font-size:12px;line-height:1.45}
+.samp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:640px){.samp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.samp-grid .samp-key{grid-column:span 2}.samp-grid .samp-clear{grid-column:span 2}}
+.samp-grid label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.samp-grid input,.samp-grid select{width:100%;background:#0b1a42;border:1px solid var(--line2);border-radius:10px;padding:9px;font-weight:700;font-size:13.5px;min-height:42px;color:var(--ink)}
+.samp-clear{min-height:42px}
+.samp-verdict{margin-top:10px;font-size:13px;line-height:1.55;color:var(--mut);border-radius:10px;padding:9px 11px;background:rgba(20,40,95,.35)}
+.samp-verdict b{color:#e6eeff}
+.samp-verdict.good{background:rgba(52,211,153,.12);color:#bbf7d0}
+.samp-verdict.warn{background:rgba(251,191,36,.12);color:#fde68a}
+.samp-verdict.bad{background:rgba(251,113,133,.13);color:#fecdd3}
 .toast{
   position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   transform:translateX(-50%) translateY(16px);background:#0d1d4d;border:1px solid var(--line2);color:var(--ink);
@@ -265,6 +286,7 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
       <span class="pill"><b>Beat-lock verified</b> ≤15 ms or it says so</span>
       <span class="pill">Beat + key matching</span>
       <span class="pill">Timing checked on first <b>90 s</b> — low confidence says so</span>
+      <span class="pill"><b>SampLab</b> second-opinion cross-check per stem</span>
       <span class="pill">Per-stem mute · volume · quick effect</span>
       <span class="pill">EQ carving &amp; sidechain ducking</span>
       <span class="pill">Export WAV</span>
@@ -311,6 +333,16 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
 
   <div class="grid">
     <main>
+      <section class="panel samp-panel" aria-label="SampLab second opinion">
+        <h2>Second opinion: SampLab BPM &amp; key finder</h2>
+        <div class="samp-row">
+          <p>Cross-check any stem before you trust the mix. Open SampLab's free finder (it estimates tempo, key and confidence in your browser, no upload), run the same file there, then type its reading into that stem's <b>SampLab second opinion</b> box below. Agreement <b>raises</b> our confidence, a real disagreement <b>lowers</b> it — far enough and beat matching switches off for that stem instead of forcing it. A <b>half/double-time</b> reading is flagged as an octave difference, not silently flipped. Nothing is fetched automatically; you enter the numbers, and they apply on the next <b>AI AUTO-MIX</b>. The full-song beat lock and its ≤15&nbsp;ms measurement stay exactly as they are.</p>
+          <a class="btn samp-link" href="https://samplab.pro/bpm-key-finder/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+            Open SampLab finder
+          </a>
+        </div>
+      </section>
       <div class="drop" id="drop">
         <div class="big">Drag songs or stems here</div>
         <p>Vocals, drums, bass, melody — or whole songs. Drop separated stem files together; each stem gets its own mute, solo, volume, pan, nudge and quick effect. Roles are guessed from filenames (vocal, acapella, drums, bass…) and you can change them on each track. MP3, WAV, M4A, OGG, FLAC.</p>
@@ -334,6 +366,7 @@ select.sel{width:100%;background:#0b1a42;border:1px solid var(--line2);border-ra
         <p><b>“Best of 8” is scored, not magic:</b> each candidate is rendered and measured (beat lock, key clash, spectral masking, loudness balance, headroom, stereo width, vocal clarity, plus musicality — harmonic consonance, phrase-length matching, energy-arc fit, bass/root agreement, clutter). That reliably picks the cleanest combination, but your ears are the final judge — that's why the runners-up are one tap away.</p>
         <p><b>Timing is checked before committing:</b> the beat check uses up to the <b>first 90 seconds</b> of each stem to judge beat confidence. If no confident beat is found, the stem is labelled <b>“beat matching off / low confidence”</b> and left at its native tempo and entrance — the vocal is not forced onto the backing just to look aligned.</p>
         <p><b>Downbeat + vocal activity</b> is one ranking signal across the 8 candidates (the Sonata Cadence concept; its published downbeat F1 is about 0.620, so it is useful for ranking, not proof). It is <b>never the sole bar placer</b> — bar 1 still comes from the joint beat/bar-accent search, the entrance/pickup geometry, and the measured ≤15&nbsp;ms verification. Downbeat confidence is shown on every stem and in the report.</p>
+        <p><b>SampLab cross-check is a second opinion, not ground truth:</b> both readings are estimates. Agreement raises confidence because two independent detectors landed in the same place; disagreement lowers it and can switch beat matching off for that stem. Half/double-time means the same beat grid read at a different octave, so it is flagged rather than treated as a failure or auto-flipped (flipping would change bar length under a grid that already locks). If SampLab's key disagrees strongly, a vocal is not pitch-shifted on that disputed key. Entered values are never uploaded anywhere by this page.</p>
         <p><b>Full length, verified on-beat:</b> the served mix, timeline and WAV export cover the longest stem end to end; a shorter loop stem repeats on whole bars to cover it and the report labels it. Before the winner plays, every stem is re-measured against the master grid, offsets (and tempo drift) are auto-corrected and re-rendered until the measured error is within 15&nbsp;ms — the report shows the numbers. If a stem's grid can't be read confidently, it says so plainly instead of calling it perfect; the <b>Click</b> metronome in the transport and the per-stem fine-nudge sliders let you hear and trim the grid yourself.</p>
       </section>
     </main>
@@ -1063,14 +1096,162 @@ function analyseBuffer(buffer,roleHint){
   };
 }
 function keyName(key,mode){ return NOTES[key]+(mode==="minor"?" minor":" major"); }
-function beatConfidentOf(t){
-  var a=t.analysis;
-  if(a.beatConfident!==undefined)return !!a.beatConfident;
-  return a.bpmConf>=0.45&&a.barConf>=0.35;
-}
 function downbeatConfOf(t){
   var a=t.analysis;
   return a.downbeatConf!==undefined?a.downbeatConf:a.barConf;
+}
+/* ---------- SampLab second-opinion cross-check ----------
+   The user runs the same file through SampLab's in-browser finder and
+   types its BPM / key / confidence into the stem card. Nothing is
+   fetched or uploaded. The reading only adjusts confidence (and, via
+   beatConfidentOf, the beat-matching decision) — it never overwrites
+   our measured tempo, key or beat grid, and a half/double-time
+   reading is flagged as an octave difference rather than flipped,
+   because the grid locks either way and flipping would change bar
+   length under it. Weight = SampLab's stated confidence; if the user
+   leaves confidence blank the reading counts at half weight and the
+   verdict says so. */
+function sampOf(t){
+  if(!t.samp)t.samp={bpm:"",key:"",conf:""};
+  return t.samp;
+}
+function sampCheck(t){
+  var a=t.analysis, s=sampOf(t);
+  var bpmRaw=String(s.bpm==null?"":s.bpm).trim();
+  var confRaw=String(s.conf==null?"":s.conf).trim();
+  var keyRaw=String(s.key==null?"":s.key).trim();
+  var sampBpm=bpmRaw===""?null:parseFloat(bpmRaw);
+  var bpmValid=sampBpm!==null&&isFinite(sampBpm)&&sampBpm>=30&&sampBpm<=300;
+  var sampConf=confRaw===""?null:parseFloat(confRaw);
+  var confValid=sampConf!==null&&isFinite(sampConf)&&sampConf>=0&&sampConf<=100;
+  var weight=confValid?sampConf/100:0.5;
+  var sampKey=null,sampMode=null;
+  var km=/^(\d{1,2})-(major|minor)$/.exec(keyRaw);
+  if(km){ sampKey=parseInt(km[1],10)%12; sampMode=km[2]; }
+  var r={
+    hasAny:bpmRaw!==""||keyRaw!==""||confRaw!=="",
+    hasBpm:bpmValid, bpmInvalid:bpmRaw!==""&&!bpmValid,
+    hasKey:sampKey!==null, hasConf:confValid, confInvalid:confRaw!==""&&!confValid,
+    sampBpm:bpmValid?sampBpm:null, sampKey:sampKey, sampMode:sampMode,
+    sampConf:confValid?sampConf:null, weight:weight,
+    relation:null, diffPct:null, keyRelation:null, keyDist:null,
+    effBpmConf:a.bpmConf, decisionBpmConf:a.bpmConf, effKeyConf:a.keyConf
+  };
+  if(bpmValid){
+    var ratio=sampBpm/a.bpm;
+    r.diffPct=(sampBpm-a.bpm)/a.bpm*100;
+    if(Math.abs(ratio-1)<=0.02){
+      r.relation="agree";
+      r.effBpmConf=1-(1-a.bpmConf)*(1-0.65*weight);
+    }else if(Math.abs(ratio-0.5)/0.5<=0.03){
+      r.relation="half";
+      r.effBpmConf=a.bpmConf*(1-0.18*weight);
+    }else if(Math.abs(ratio-2)/2<=0.03){
+      r.relation="double";
+      r.effBpmConf=a.bpmConf*(1-0.18*weight);
+    }else if(Math.abs(ratio-1)<=0.06){
+      r.relation="near";
+      r.effBpmConf=a.bpmConf*(1-0.35*weight);
+    }else{
+      r.relation="disagree";
+      r.effBpmConf=a.bpmConf*(1-0.75*weight);
+    }
+    r.effBpmConf=clamp(r.effBpmConf,0.02,0.99);
+    /* Half/double-time confirms the same periodic grid at another
+       octave, so it must not by itself switch beat matching off;
+       the decision uses our unpenalised tempo confidence there. */
+    r.decisionBpmConf=(r.relation==="half"||r.relation==="double")?a.bpmConf:r.effBpmConf;
+  }
+  if(sampKey!==null){
+    var oursEq=equivMajorPc(a.key,a.mode), sampEq=equivMajorPc(sampKey,sampMode);
+    var d=((sampEq-oursEq)%12+12)%12;
+    r.keyDist=Math.min(d,12-d);
+    if(sampKey===a.key&&sampMode===a.mode){
+      r.keyRelation="exact";
+      r.effKeyConf=1-(1-a.keyConf)*(1-0.6*weight);
+    }else if(sampEq===oursEq){
+      r.keyRelation="relative";
+      r.effKeyConf=1-(1-a.keyConf)*(1-0.35*weight);
+    }else if(d===7||d===5){
+      r.keyRelation="compatible";
+      r.effKeyConf=1-(1-a.keyConf)*(1-0.15*weight);
+    }else{
+      r.keyRelation="different";
+      r.effKeyConf=a.keyConf*(1-(r.keyDist>=3?0.65:0.45)*weight);
+    }
+    r.effKeyConf=clamp(r.effKeyConf,0.02,0.99);
+  }
+  r.effBeatConf=clamp(0.65*r.decisionBpmConf+0.35*a.barConf,0,1);
+  if(r.hasBpm&&r.relation!=="half"&&r.relation!=="double"){
+    r.beatConfident=r.decisionBpmConf>=0.45&&a.barConf>=0.35&&r.effBeatConf>=0.45;
+  }else{
+    /* No valid SampLab BPM, or a half/double-time reading of the same
+       grid: preserve the original beat-match decision exactly — the
+       cross-check must not change behaviour on its own there. */
+    if(a.beatConf!==undefined)r.effBeatConf=a.beatConf;
+    r.beatConfident=a.beatConfident!==undefined?!!a.beatConfident
+      :(a.bpmConf>=0.45&&a.barConf>=0.35);
+  }
+  return r;
+}
+function beatConfidentOf(t){
+  return sampCheck(t).beatConfident;
+}
+function sampSummary(t){
+  var a=t.analysis, c=sampCheck(t);
+  if(!c.hasAny)return "";
+  var parts=[];
+  if(c.hasBpm){
+    var rel=c.relation==="agree"?"agrees with ours":
+      c.relation==="half"?"HALF-TIME vs ours (same grid, octave differs — flagged, not flipped)":
+      c.relation==="double"?"DOUBLE-TIME vs ours (same grid, octave differs — flagged, not flipped)":
+      c.relation==="near"?"close but not matching ours":
+      "DISAGREES with ours";
+    parts.push("SampLab "+fmtBpm(c.sampBpm)+" BPM vs our "+fmtBpm(a.bpm)+" BPM ("+
+      (c.diffPct>=0?"+":"")+c.diffPct.toFixed(1)+"%) — "+rel+
+      "; tempo confidence "+confPct(a.bpmConf)+" → "+confPct(c.effBpmConf));
+  }
+  if(c.hasKey){
+    var krel=c.keyRelation==="exact"?"exact match":
+      c.keyRelation==="relative"?"relative major/minor of ours":
+      c.keyRelation==="compatible"?"neighbouring fifth — compatible":
+      "different key ("+c.keyDist+" semitone"+(c.keyDist===1?"":"s")+" from ours)";
+    parts.push("SampLab key "+keyName(c.sampKey,c.sampMode)+" vs our "+keyName(a.key,a.mode)+" — "+krel+
+      "; key confidence "+confPct(a.keyConf)+" → "+confPct(c.effKeyConf));
+  }
+  if(c.hasConf)parts.push("SampLab confidence "+Math.round(c.sampConf)+"%");
+  else if(c.hasBpm||c.hasKey)parts.push("no SampLab confidence entered, so the reading counted at half weight");
+  return parts.join("; ");
+}
+function sampVerdict(t){
+  var a=t.analysis, c=sampCheck(t);
+  if(c.bpmInvalid||c.confInvalid)
+    return {cls:"warn",html:"<b>Check those numbers</b> — BPM must be 30–300 and confidence 0–100%. Nothing was adjusted."};
+  if(!c.hasBpm&&!c.hasKey){
+    if(c.hasConf)return {cls:"warn",html:"Confidence alone can't cross-check anything — add SampLab's <b>BPM</b> and/or <b>key</b> for this stem."};
+    return {cls:"",html:"No second opinion entered yet — our reading stands on its own: <b>"+fmtBpm(a.bpm)+" BPM</b> ("+confPct(a.bpmConf)+" conf), <b>"+keyName(a.key,a.mode)+"</b> ("+confPct(a.keyConf)+" conf)."};
+  }
+  var bits=[];
+  if(c.hasBpm){
+    if(c.relation==="agree")bits.push("<b>Tempo agrees.</b> SampLab "+fmtBpm(c.sampBpm)+" vs our "+fmtBpm(a.bpm)+" BPM ("+(c.diffPct>=0?"+":"")+c.diffPct.toFixed(1)+"%): tempo confidence "+confPct(a.bpmConf)+" → <b>"+confPct(c.effBpmConf)+"</b>.");
+    else if(c.relation==="half"||c.relation==="double")bits.push("<b>"+(c.relation==="half"?"Half-time":"Double-time")+" disagreement.</b> SampLab reads "+fmtBpm(c.sampBpm)+" BPM, we read "+fmtBpm(a.bpm)+" — the same beat grid at a different octave. Flagged, not flipped: beat matching is unchanged (the grid locks either way and candidates already try half/double-time), tempo confidence "+confPct(a.bpmConf)+" → <b>"+confPct(c.effBpmConf)+"</b> for the octave uncertainty. Trust your ear for which feel is right — check it against the Click.");
+    else if(c.relation==="near")bits.push("<b>Tempo close but not matching.</b> SampLab "+fmtBpm(c.sampBpm)+" vs our "+fmtBpm(a.bpm)+" BPM ("+(c.diffPct>=0?"+":"")+c.diffPct.toFixed(1)+"%): tempo confidence "+confPct(a.bpmConf)+" → <b>"+confPct(c.effBpmConf)+"</b>.");
+    else bits.push("<b>Tempo disagrees.</b> SampLab "+fmtBpm(c.sampBpm)+" vs our "+fmtBpm(a.bpm)+" BPM ("+(c.diffPct>=0?"+":"")+c.diffPct.toFixed(1)+"%, not a half/double-time relationship): tempo confidence "+confPct(a.bpmConf)+" → <b>"+confPct(c.effBpmConf)+"</b>.");
+  }
+  if(c.hasKey){
+    if(c.keyRelation==="exact")bits.push("<b>Key agrees exactly</b> ("+keyName(c.sampKey,c.sampMode)+"): key confidence "+confPct(a.keyConf)+" → <b>"+confPct(c.effKeyConf)+"</b>.");
+    else if(c.keyRelation==="relative")bits.push("<b>Key is the relative "+(c.sampMode==="minor"?"minor":"major")+"</b> — SampLab "+keyName(c.sampKey,c.sampMode)+" vs our "+keyName(a.key,a.mode)+", same notes, different tonic: key confidence "+confPct(a.keyConf)+" → <b>"+confPct(c.effKeyConf)+"</b>.");
+    else if(c.keyRelation==="compatible")bits.push("<b>Key is a neighbouring fifth</b> — SampLab "+keyName(c.sampKey,c.sampMode)+" vs our "+keyName(a.key,a.mode)+", compatible but not the same tonic: key confidence "+confPct(a.keyConf)+" → <b>"+confPct(c.effKeyConf)+"</b>.");
+    else bits.push("<b>Key disagrees.</b> SampLab "+keyName(c.sampKey,c.sampMode)+" vs our "+keyName(a.key,a.mode)+" ("+c.keyDist+" semitones apart): key confidence "+confPct(a.keyConf)+" → <b>"+confPct(c.effKeyConf)+"</b>"+(t.role==="vocal"&&c.effKeyConf<0.35?" — low enough that the vocal will <b>not</b> be pitch-shifted on this disputed key":"")+".");
+  }
+  if(!c.hasConf)bits.push("No SampLab confidence entered, so this reading counted at <b>half weight</b>.");
+  bits.push(c.beatConfident
+    ?"Beat matching for this stem: <b>ON</b> (adjusted beat confidence "+confPct(c.effBeatConf)+") on the next AI AUTO-MIX"+
+      (t.role==="vocal"?" — unless the backing itself reads low-confidence, in which case the vocal still stays unforced":"")+"."
+    :"Beat matching for this stem: <b>OFF / low confidence</b> (adjusted beat confidence "+confPct(c.effBeatConf)+") on the next AI AUTO-MIX — it will keep its native tempo and entrance rather than be forced onto the backing.");
+  var cls=(c.relation==="disagree"||c.keyRelation==="different")?"bad":
+    (c.relation==="half"||c.relation==="double"||c.relation==="near"||c.keyRelation==="relative"||c.keyRelation==="compatible")?"warn":"good";
+  return {cls:cls,html:bits.join(" ")};
 }
 function guessRole(name){
   var n=name.toLowerCase();
@@ -1092,7 +1273,8 @@ function newTrack(name,buffer,role,band){
     tempoRatio:1, semis:0, duckDepth:0, aiNote:"",
     sectionGains:null, deharshGain:0, barShiftBars:0,
     alignMaster:0, gridOffset:0, pickupMaster:0, loopDurMaster:0,
-    entranceBarMaster:0, autoOffsetMs:0, alignErrMs:null, loopsToCover:false
+    entranceBarMaster:0, autoOffsetMs:0, alignErrMs:null, loopsToCover:false,
+    samp:{bpm:"",key:"",conf:""}
   };
 }
 
@@ -1642,13 +1824,18 @@ function stemParamsFor(t,def,ctx){
      stays OFF for this stem. A vocal is never forced (stretched /
      snapped) onto a backing whose beat — or its own — can't be read
      confidently; it keeps its native tempo and entrance. */
+  var sampC=sampCheck(t);
   var beatMatchingOff=!beatConfidentOf(t)||(t.role==="vocal"&&ctx.backingLowConfidence);
   if(beatMatchingOff){
     bestK=0; effBpm=a.bpm; tempoRatio=1;
     notes.push("beat matching off / low confidence (checked first "+(a.beatWindowSec||Math.min(t.buffer.duration,90))+
-      "s, beat conf "+confPct(a.beatConf!==undefined?a.beatConf:a.bpmConf)+") — left at native tempo"+
+      "s, beat conf "+confPct(sampC.effBeatConf)+
+      (sampC.relation==="disagree"?", lowered by the SampLab disagreement":"")+
+      ") — left at native tempo"+
       (t.role==="vocal"?", vocal not forced onto the backing":""));
   }
+  if(sampC.hasAny&&(sampC.hasBpm||sampC.hasKey))
+    notes.push("SampLab cross-check: "+sampSummary(t));
   var stretchPct=(tempoRatio-1)*100;
   if(bestK!==0)notes.push("read as "+(bestK>0?"double":"half")+"-time");
   /* key: vocal capped at ±2 st, others ±4 exact / compatible otherwise */
@@ -1665,6 +1852,11 @@ function stemParamsFor(t,def,ctx){
       semis=compatibleShift(a.key,a.mode,def.key,def.mode);
       if(t.role==="vocal")semis=clamp(semis,-2,2);
     }
+  }
+  if(t.role==="vocal"&&sampC.keyRelation==="different"&&sampC.effKeyConf<0.35&&semis!==0){
+    semis=0;
+    notes.push("SampLab key disagrees and adjusted key confidence is only "+confPct(sampC.effKeyConf)+
+      " — vocal not pitch-shifted on a disputed key");
   }
   if(t.role==="vocal"&&beatMatchingOff)semis=0;
   if(t.role==="vocal"&&beatMatchingOff){
@@ -1800,12 +1992,13 @@ function analyticScore(cand){
   state.tracks.forEach(function(t){
     var p=cand.params[t.id],a=t.analysis;
     var w=t.role==="drums"?2:(t.role==="vocal"?2.5:1);
-    beatPen+=w*(Math.abs(Math.log2(p.tempoRatio))*150+(1-a.bpmConf)*7);
+    var sampC2=sampCheck(t);
+    beatPen+=w*(Math.abs(Math.log2(p.tempoRatio))*150+(1-sampC2.effBpmConf)*7);
     beatW+=w;
     if(t.role!=="drums"){
       var shiftedKey=(equivMajorPc(a.key,a.mode)+p.semis+12)%12;
       var dist=Math.abs(keyShift(shiftedKey,"major",cand.def.key,cand.def.mode));
-      harmPen+=w*(Math.abs(p.semis)*7+dist*3.5+(1-a.keyConf)*4);
+      harmPen+=w*(Math.abs(p.semis)*7+dist*3.5+(1-sampC2.effKeyConf)*4);
       harmW+=w;
     }
     var frac=Math.abs(a.entBeatInBar-Math.round(a.entBeatInBar));
@@ -2313,7 +2506,7 @@ function verifyAndCorrect(cand){
         if(lowConf.indexOf(t.name)<0)lowConf.push(t.name);
         if(Math.abs(t._measure.driftMs)>20)maxErr=Math.max(maxErr,Math.abs(t._measure.driftMs));
       }
-      if(t.analysis.bpmConf<0.4||t.analysis.barConf<0.35){
+      if(sampCheck(t).decisionBpmConf<0.4||t.analysis.barConf<0.35){
         if(lowConf.indexOf(t.name)<0)lowConf.push(t.name);
       }
     });
@@ -2388,6 +2581,11 @@ function buildReport(cand,idx){
       :"";
     report.push("<b>"+esc(t.name)+"</b> ("+ROLE_META[t.role].label+"): "+esc(p.notes.join(", "))+
       "; gain "+(p.gainDb>=0?"+":"")+p.gainDb+" dB. Downbeat confidence <b>"+confPct(downbeatConfOf(t))+"</b>."+landing+alignNote);
+    var sampC3=sampCheck(t);
+    if(sampC3.hasBpm||sampC3.hasKey)
+      report.push("<b>SampLab second opinion</b> on "+esc(t.name)+": "+esc(sampSummary(t))+
+        ". Beat matching for this stem was <b>"+(p.beatMatchingOff?"OFF":"ON")+"</b> in this mix (adjusted beat confidence "+
+        confPct(sampC3.effBeatConf)+"); the full-song beat lock above was still measured the same way.");
   });
   report.push(state.bars==="full"
     ?"Arranged across the full song (<b>intro → build → drop → breakdown → outro</b>, "+sectionBars().join("/")+" bars scaled to real length), entrances on bar 1, pickups kept attached before their bar."
@@ -2853,8 +3051,15 @@ function renderTracks(){
     var roleOpts=Object.keys(ROLE_META).map(function(r){
       return '<option value="'+r+'"'+(r===t.role?" selected":"")+">"+ROLE_META[r].label+"</option>";
     }).join("");
-    var bpmWarn=a.bpmConf<0.45?' class="badge warn"':' class="badge"';
-    var keyWarn=a.keyConf<0.45?' class="badge warn"':' class="badge"';
+    var sampC=sampCheck(t), sampS=sampOf(t), sampV=sampVerdict(t);
+    var bpmWarn=sampC.effBpmConf<0.45?' class="badge warn"':' class="badge"';
+    var keyWarn=sampC.effKeyConf<0.45?' class="badge warn"':' class="badge"';
+    var sampKeyOpts='<option value="">Not entered</option>'+NOTES.map(function(n,ki){
+      return ["major","minor"].map(function(m){
+        var v=ki+"-"+m;
+        return '<option value="'+v+'"'+(sampS.key===v?" selected":"")+">"+n+" "+m+"</option>";
+      }).join("");
+    }).join("");
     card.innerHTML=
       '<div class="track-top">'+
         '<span class="role-dot" style="background:'+meta.color+';color:'+meta.color+'"></span>'+
@@ -2865,12 +3070,15 @@ function renderTracks(){
         '<button class="icon-btn'+(t.solo?" on-solo":"")+'" data-act="solo" type="button" aria-label="Solo">S</button>'+
       '</div>'+
       '<div class="badges">'+
-        '<span'+bpmWarn+'>Tempo <b>'+fmtBpm(a.bpm)+' BPM</b> <span class="conf">'+confPct(a.bpmConf)+' conf</span></span>'+
-        '<span'+keyWarn+'>Key <b>'+keyName(a.key,a.mode)+'</b> <span class="conf">'+confPct(a.keyConf)+' conf</span></span>'+
+        '<span'+bpmWarn+'>Tempo <b>'+fmtBpm(a.bpm)+' BPM</b> <span class="conf">'+confPct(a.bpmConf)+' conf'+
+          (sampC.hasBpm?' → '+confPct(sampC.effBpmConf)+' with SampLab'+
+            (sampC.relation==="half"?" (half-time)":sampC.relation==="double"?" (double-time)":""):"")+'</span></span>'+
+        '<span'+keyWarn+'>Key <b>'+keyName(a.key,a.mode)+'</b> <span class="conf">'+confPct(a.keyConf)+' conf'+
+          (sampC.hasKey?' → '+confPct(sampC.effKeyConf)+' with SampLab':"")+'</span></span>'+
         '<span class="badge">Loudness <b>'+a.lufs+' LUFS</b></span>'+
         '<span class="badge">Peak <b>'+a.peakDb+' dB</b></span>'+
         '<span class="badge">Bar 1 / downbeat <b>'+a.downbeat.toFixed(2)+'s</b> <span class="conf">downbeat conf '+confPct(downbeatConfOf(t))+'</span></span>'+
-        (!beatConfidentOf(t)?'<span class="badge warn"><b>Beat matching off / low confidence</b> <span class="conf">first '+(a.beatWindowSec||90)+'s · beat conf '+confPct(a.beatConf!==undefined?a.beatConf:a.bpmConf)+'</span></span>':"")+
+        (!beatConfidentOf(t)?'<span class="badge warn"><b>Beat matching off / low confidence</b> <span class="conf">first '+(a.beatWindowSec||90)+'s · beat conf '+confPct(sampC.effBeatConf)+(sampC.relation==="disagree"?' · SampLab disagrees':"")+'</span></span>':"")+
         '<span class="badge">Entrance <b>bar '+(a.entranceBar+1)+(a.pickupBeats>0?', '+a.pickupBeats+'-beat pickup':', beat 1')+'</b></span>'+
         (a.trimStart>0.05?'<span class="badge">Silence trimmed <b>'+a.trimStart.toFixed(2)+'s</b></span>':"")+
         (state.hasMixed&&t.role==="vocal"?'<span class="badge">Vocal stretch <b>'+((t.tempoRatio-1)*100>=0?"+":"")+((t.tempoRatio-1)*100).toFixed(1)+'% · '+(t.semis===0?"0 st":(t.semis>0?"+":"")+t.semis+" st")+'</b></span>':"")+
@@ -2880,6 +3088,20 @@ function renderTracks(){
       '</div>'+
       '<canvas class="wave" aria-label="Waveform with beat grid"></canvas>'+
       (state.hasMixed&&t.aiNote?'<div class="mix-line"><b>AI did:</b> '+esc(t.aiNote)+'.</div>':'<div class="mix-line">White ticks are the detected beat grid; the tall line is the downbeat the AI will align to bar 1.</div>')+
+      '<div class="samp-check">'+
+        '<h3>SampLab second opinion — <a href="https://samplab.pro/bpm-key-finder/" target="_blank" rel="noopener noreferrer">open the free finder</a></h3>'+
+        '<p class="samp-sub">Run this same file there (in-browser, no upload), then enter its reading. It adjusts confidence and the beat-match decision on the next AI AUTO-MIX; it never overwrites our grid. Enharmonic keys are the same pick (F# = Gb).</p>'+
+        '<div class="samp-grid">'+
+          '<div><label for="samp-bpm-'+t.id+'">SampLab BPM</label>'+
+            '<input id="samp-bpm-'+t.id+'" data-samp="bpm" type="number" inputmode="decimal" min="30" max="300" step="0.1" placeholder="e.g. 122" value="'+esc(sampS.bpm)+'"></div>'+
+          '<div class="samp-key"><label for="samp-key-'+t.id+'">SampLab key</label>'+
+            '<select id="samp-key-'+t.id+'" data-samp="key">'+sampKeyOpts+'</select></div>'+
+          '<div><label for="samp-conf-'+t.id+'">SampLab confidence %</label>'+
+            '<input id="samp-conf-'+t.id+'" data-samp="conf" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="e.g. 85" value="'+esc(sampS.conf)+'"></div>'+
+          '<button class="mini-btn samp-clear" data-samp-clear type="button">Clear</button>'+
+        '</div>'+
+        '<div class="samp-verdict '+sampV.cls+'" data-samp-verdict role="status">'+sampV.html+'</div>'+
+      '</div>'+
       '<div class="sliders">'+
         '<div class="ctl"><label>Volume <output data-out="gain">'+(t.gainDb>=0?"+":"")+t.gainDb.toFixed(1)+' dB</output></label>'+
           '<input type="range" min="-24" max="12" step="0.5" value="'+t.gainDb+'" data-act="gain" aria-label="Track volume"></div>'+
@@ -2909,6 +3131,31 @@ function renderTracks(){
       t.analysis=analyseBuffer(t.buffer,t.role);
       if(state.hasMixed){ state.aiOn=false; state.hasMixed=false; $("aiBtn").classList.add("pulse");
         setStatus("Role changed — hit <b>AI AUTO-MIX</b> to re-mix around the new role."); }
+      renderTracks(); updateConsole();
+    });
+    /* SampLab entry: update the verdict live without re-rendering the
+       card (so typing never loses focus); re-render badges on change. */
+    Array.prototype.forEach.call(card.querySelectorAll("[data-samp]"),function(el){
+      el.addEventListener("input",function(){
+        sampOf(t)[el.getAttribute("data-samp")]=el.value;
+        var v=sampVerdict(t), box=card.querySelector("[data-samp-verdict]");
+        box.className="samp-verdict "+v.cls; box.innerHTML=v.html;
+      });
+      el.addEventListener("change",function(){
+        sampOf(t)[el.getAttribute("data-samp")]=el.value;
+        if(state.hasMixed){
+          $("aiBtn").classList.add("pulse");
+          setStatus("<b>SampLab check updated for "+esc(t.name)+".</b> The current mix is unchanged — hit <b>AI AUTO-MIX</b> to apply the adjusted confidence / beat-match decision.");
+        }
+        renderTracks(); updateConsole();
+      });
+    });
+    card.querySelector("[data-samp-clear]").addEventListener("click",function(){
+      t.samp={bpm:"",key:"",conf:""};
+      if(state.hasMixed){
+        $("aiBtn").classList.add("pulse");
+        setStatus("<b>SampLab check cleared for "+esc(t.name)+".</b> Hit <b>AI AUTO-MIX</b> to re-mix on our reading alone.");
+      }
       renderTracks(); updateConsole();
     });
     card.querySelector('[data-act="mute"]').addEventListener("click",function(){
@@ -2984,6 +3231,9 @@ function bandSplit(t){
     ["high","vocal"," (high band)"]
   ].map(function(p){
     var nt=newTrack(t.name+p[2],t.buffer,p[1],p[0]);
+    /* same source file, so a SampLab reading entered for the full song
+       still describes each band */
+    var s=sampOf(t); nt.samp={bpm:s.bpm,key:s.key,conf:s.conf};
     return nt;
   });
   state.tracks.splice.apply(state.tracks,[idx,1].concat(parts));
